@@ -1,0 +1,8 @@
+donnees/
+exemples/
+modeles/
+outils/
+evaluer.py
+verifier_depot.py
+*.pdf
+
