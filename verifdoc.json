@@ -1,0 +1,47 @@
+{
+  "groupe": 1,
+  "binome": [
+    {
+      "nom": "Ewen TESSIOT--GUINVARC'H",
+      "emails_git": [
+        "ewen.tessiot@outlook.fr"
+      ],
+      "compte": "Srangee"
+    },
+    {
+      "nom": "Prénom NOM (membre B)",
+      "emails_git": [
+        "b.nom@exemple.fr"
+      ],
+      "compte": "compte-github-ou-gitlab-B"
+    }
+  ],
+  "bibliotheque": "pint",
+  "version_bibliotheque": "0.24.4",
+  "modeles": [
+    {
+      "role": "generation",
+      "nom": "qwen3:1.7b",
+      "source": "Ollama",
+      "quantification": "Q4_K_M",
+      "licence": "Apache-2.0",
+      "ouverture": "poids ouverts"
+    },
+    {
+      "role": "encodeur",
+      "nom": "intfloat/multilingual-e5-small",
+      "source": "Hugging Face",
+      "licence": "MIT",
+      "ouverture": "poids ouverts"
+    },
+    {
+      "role": "lora",
+      "nom": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "source": "Hugging Face",
+      "licence": "Apache-2.0",
+      "ouverture": "poids ouverts, données et code d entraînement publiés"
+    }
+  ],
+  "materiel": "PC portable, Intel Core i5-1235U, 16 Go RAM, Windows 11, sans GPU",
+  "reproduction": "python scripts/reproduire.py --rapide"
+}
