@@ -4,20 +4,21 @@
     {
       "nom": "Ewen TESSIOT--GUINVARC'H",
       "emails_git": [
-        "ewen.tessiot@outlook.fr"
+        "ewen.tessiot@outlook.fr",
+        "ewen.tessiot--guinvarch@ensta.fr"
       ],
       "compte": "Srangee"
     },
     {
-      "nom": "Prénom NOM (membre B)",
+      "nom": "Grégoire PARENTY",
       "emails_git": [
-        "b.nom@exemple.fr"
+        "ghparenty@gmail.com"
       ],
-      "compte": "compte-github-ou-gitlab-B"
+      "compte": "ghparenty"
     }
   ],
-  "bibliotheque": "pint",
-  "version_bibliotheque": "0.24.4",
+  "bibliotheque": "marshmallow",
+  "version_bibliotheque": "4.4.0",
   "modeles": [
     {
       "role": "generation",
