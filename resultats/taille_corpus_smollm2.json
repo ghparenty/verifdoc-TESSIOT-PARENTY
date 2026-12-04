@@ -1,0 +1,16 @@
+[
+  {
+    "fichier": "marshmallow.jsonl",
+    "enregistrements": 107,
+    "mots": 7492,
+    "tokens": 15504,
+    "tokenizer": "HuggingFaceTB/SmolLM2-360M-Instruct"
+  },
+  {
+    "fichier": "marshmallow_guide.jsonl",
+    "enregistrements": 129,
+    "mots": 11656,
+    "tokens": 27868,
+    "tokenizer": "HuggingFaceTB/SmolLM2-360M-Instruct"
+  }
+]

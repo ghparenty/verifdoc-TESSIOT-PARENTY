@@ -1,0 +1,16 @@
+[
+  {
+    "fichier": "marshmallow.jsonl",
+    "enregistrements": 107,
+    "mots": 7492,
+    "tokens": 13398,
+    "tokenizer": "Qwen/Qwen3-1.7B"
+  },
+  {
+    "fichier": "marshmallow_guide.jsonl",
+    "enregistrements": 129,
+    "mots": 11656,
+    "tokens": 24988,
+    "tokenizer": "Qwen/Qwen3-1.7B"
+  }
+]
