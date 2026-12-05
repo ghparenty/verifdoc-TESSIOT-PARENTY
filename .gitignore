@@ -15,6 +15,5 @@ modeles_locaux/
 *.onnx
 index/
 cache/
-data/
 # adaptateur LoRA : à publier ailleurs (Hugging Face) ou à regénérer, pas dans git
 sorties_lora/
