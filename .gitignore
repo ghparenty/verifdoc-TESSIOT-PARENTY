@@ -17,3 +17,4 @@ index/
 cache/
 # adaptateur LoRA : à publier ailleurs (Hugging Face) ou à regénérer, pas dans git
 sorties_lora/
+.DS_Store
