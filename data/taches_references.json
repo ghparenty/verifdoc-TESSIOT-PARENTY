@@ -1,0 +1,34 @@
+{
+  "T01": {
+    "reference": "from marshmallow import Schema, fields, validate\nclass S(Schema):\n    nom = fields.String(required=True, validate=validate.Length(min=2))\n    age = fields.Integer(required=True, validate=validate.Range(min=18, max=100))\ndef valider_utilisateur(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields\nclass S(Schema):\n    nom = fields.String(required=True)\n    age = fields.Integer(required=True)\ndef valider_utilisateur(data):\n    return S().load(data)"
+  },
+  "T02": {
+    "reference": "from marshmallow import Schema, fields, post_dump\nclass S(Schema):\n    nom = fields.String()\n    prix = fields.Float()\n    stock = fields.Integer(allow_none=True)\n    @post_dump\n    def retirer_stock_vide(self, data, **kwargs):\n        if data.get(\"stock\") is None:\n            data.pop(\"stock\", None)\n        return data\ndef serialiser_produit(produit):\n    return S().dump(produit)",
+    "mauvaise_solution": "from marshmallow import Schema, fields\nclass S(Schema):\n    nom = fields.String(); prix = fields.Float(); stock = fields.Integer(allow_none=True)\ndef serialiser_produit(produit):\n    return S().dump(produit)"
+  },
+  "T03": {
+    "reference": "from marshmallow import Schema, fields, validate\nclass S(Schema):\n    client_nom = fields.String(required=True, data_key=\"clientNom\")\n    reference = fields.String(required=True)\n    montant = fields.Float(validate=validate.Range(min=0))\ndef charger_commande(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields, validate\nclass S(Schema):\n    clientNom = fields.String(required=True)\n    reference = fields.String(required=True)\n    montant = fields.Float(validate=validate.Range(min=0))\ndef charger_commande(data):\n    return S().load(data)"
+  },
+  "T04": {
+    "reference": "from marshmallow import Schema, fields\nclass S(Schema):\n    nom = fields.String(required=True)\n    pays = fields.String(load_default=\"France\")\n    actif = fields.Boolean(load_default=True)\ndef creer_profil(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields\nclass S(Schema):\n    nom = fields.String(required=True)\n    pays = fields.String(dump_default=\"France\")\n    actif = fields.Boolean(dump_default=True)\ndef creer_profil(data):\n    return S().load(data)"
+  },
+  "T05": {
+    "reference": "from marshmallow import Schema, fields, validate\nclass Article(Schema):\n    nom = fields.String(required=True)\n    quantite = fields.Integer(required=True, validate=validate.Range(min=1))\n    prix = fields.Float(required=True, validate=validate.Range(min=0))\nclass Panier(Schema):\n    client = fields.String(required=True)\n    articles = fields.List(fields.Nested(Article), required=True, validate=validate.Length(min=1))\ndef valider_panier(data):\n    return Panier().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields, validate\nclass Article(Schema):\n    nom = fields.String(required=True)\n    quantite = fields.Integer(required=True, validate=validate.Range(min=1))\n    prix = fields.Float(required=True, validate=validate.Range(min=0))\nclass Panier(Schema):\n    client = fields.String(required=True)\n    articles = fields.List(fields.Nested(Article), required=True)\ndef valider_panier(data):\n    return Panier().load(data)"
+  },
+  "T06": {
+    "reference": "from marshmallow import Schema, fields, pre_load, validates_schema, ValidationError\nclass S(Schema):\n    email = fields.Email(required=True)\n    debut = fields.DateTime(required=True)\n    fin = fields.DateTime(required=True)\n    @pre_load\n    def normaliser(self, data, **kwargs):\n        data = dict(data)\n        if isinstance(data.get(\"email\"), str):\n            data[\"email\"] = data[\"email\"].strip().lower()\n        return data\n    @validates_schema\n    def ordre(self, data, **kwargs):\n        if data[\"fin\"] <= data[\"debut\"]:\n            raise ValidationError(\"fin doit être après debut\", \"fin\")\ndef normaliser_evenement(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields, pre_load\nclass S(Schema):\n    email = fields.Email(required=True)\n    debut = fields.DateTime(required=True)\n    fin = fields.DateTime(required=True)\n    @pre_load\n    def normaliser(self, data, **kwargs):\n        data = dict(data); data[\"email\"] = data[\"email\"].strip().lower(); return data\ndef normaliser_evenement(data):\n    return S().load(data)"
+  },
+  "T07": {
+    "reference": "from marshmallow import Schema, fields, validate, ValidationError\nclass S(Schema):\n    prix_ht = fields.Float(required=True, validate=validate.Range(min=0))\n    taux_tva = fields.Float(required=True, validate=validate.Range(min=0, max=1))\n    total_ttc = fields.Method(\"calculer\", dump_only=True)\n    def calculer(self, obj):\n        return round(obj[\"prix_ht\"] * (1 + obj[\"taux_tva\"]), 2)\ndef serialiser_facture(data):\n    erreurs = S().validate(data)\n    if erreurs:\n        raise ValidationError(erreurs)\n    return S().dump(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields, validate\nclass S(Schema):\n    prix_ht = fields.Float(required=True, validate=validate.Range(min=0))\n    taux_tva = fields.Float(required=True, validate=validate.Range(min=0, max=1))\n    total_ttc = fields.Method(\"calculer\", dump_only=True)\n    def calculer(self, obj):\n        return round(obj[\"prix_ht\"] * (1 + obj[\"taux_tva\"]), 2)\ndef serialiser_facture(data):\n    return S().dump(data)"
+  },
+  "T08": {
+    "reference": "from dataclasses import dataclass\nfrom marshmallow import Schema, fields, validate, post_load\n@dataclass\nclass Utilisateur:\n    nom: str\n    email: str\n    age: int\nclass UtilisateurSchema(Schema):\n    nom = fields.String(required=True)\n    email = fields.Email(required=True)\n    age = fields.Integer(required=True, validate=validate.Range(min=18))\n    @post_load\n    def creer(self, data, **kwargs):\n        return Utilisateur(**data)\ndef charger_utilisateur(data):\n    return UtilisateurSchema().load(data)",
+    "mauvaise_solution": "from dataclasses import dataclass\nfrom marshmallow import Schema, fields, validate\n@dataclass\nclass Utilisateur:\n    nom: str; email: str; age: int\nclass UtilisateurSchema(Schema):\n    nom = fields.String(required=True); email = fields.Email(required=True)\n    age = fields.Integer(required=True, validate=validate.Range(min=18))\ndef charger_utilisateur(data):\n    return UtilisateurSchema().load(data)"
+  }
+}

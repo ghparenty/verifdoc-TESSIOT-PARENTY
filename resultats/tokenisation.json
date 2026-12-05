@@ -1,0 +1,85 @@
+{
+  "textes": {
+    "doc_anglais": {
+      "nb_textes": 107,
+      "mots": 6153,
+      "caracteres": 42756
+    },
+    "questions_fr": {
+      "nb_textes": 40,
+      "mots": 699,
+      "caracteres": 4546
+    },
+    "code_python": {
+      "nb_textes": 148,
+      "mots": 5901,
+      "caracteres": 57731
+    }
+  },
+  "tokenizers": {
+    "qwen3": {
+      "identifiant": "Qwen/Qwen3-1.7B",
+      "vocabulaire": 151669,
+      "par_type": {
+        "doc_anglais": {
+          "tokens": 9599,
+          "tokens_par_mot": 1.56,
+          "tokens_par_caractere": 0.225
+        },
+        "questions_fr": {
+          "tokens": 1047,
+          "tokens_par_mot": 1.498,
+          "tokens_par_caractere": 0.23
+        },
+        "code_python": {
+          "tokens": 15446,
+          "tokens_par_mot": 2.618,
+          "tokens_par_caractere": 0.268
+        }
+      },
+      "rag": {
+        "consigne": 89,
+        "passage_median": 110,
+        "passage_max": 873,
+        "prompt_5_passages_median": 665,
+        "prompt_5_passages_pire_cas": 2842,
+        "fenetre_contexte": 40960,
+        "part_fenetre_median": 0.0162,
+        "part_fenetre_pire_cas": 0.0694,
+        "part_num_ctx_ollama_2048_pire_cas": 1.388
+      }
+    },
+    "smollm2": {
+      "identifiant": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "vocabulaire": 49152,
+      "par_type": {
+        "doc_anglais": {
+          "tokens": 10659,
+          "tokens_par_mot": 1.732,
+          "tokens_par_caractere": 0.249
+        },
+        "questions_fr": {
+          "tokens": 1398,
+          "tokens_par_mot": 2.0,
+          "tokens_par_caractere": 0.308
+        },
+        "code_python": {
+          "tokens": 18210,
+          "tokens_par_mot": 3.086,
+          "tokens_par_caractere": 0.315
+        }
+      },
+      "rag": {
+        "consigne": 113,
+        "passage_median": 132,
+        "passage_max": 975,
+        "prompt_5_passages_median": 807,
+        "prompt_5_passages_pire_cas": 3189,
+        "fenetre_contexte": 8192,
+        "part_fenetre_median": 0.0985,
+        "part_fenetre_pire_cas": 0.3893,
+        "part_num_ctx_ollama_2048_pire_cas": 1.557
+      }
+    }
+  }
+}
