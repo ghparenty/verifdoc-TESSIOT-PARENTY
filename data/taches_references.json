@@ -30,5 +30,33 @@
   "T08": {
     "reference": "from dataclasses import dataclass\nfrom marshmallow import Schema, fields, validate, post_load\n@dataclass\nclass Utilisateur:\n    nom: str\n    email: str\n    age: int\nclass UtilisateurSchema(Schema):\n    nom = fields.String(required=True)\n    email = fields.Email(required=True)\n    age = fields.Integer(required=True, validate=validate.Range(min=18))\n    @post_load\n    def creer(self, data, **kwargs):\n        return Utilisateur(**data)\ndef charger_utilisateur(data):\n    return UtilisateurSchema().load(data)",
     "mauvaise_solution": "from dataclasses import dataclass\nfrom marshmallow import Schema, fields, validate\n@dataclass\nclass Utilisateur:\n    nom: str; email: str; age: int\nclass UtilisateurSchema(Schema):\n    nom = fields.String(required=True); email = fields.Email(required=True)\n    age = fields.Integer(required=True, validate=validate.Range(min=18))\ndef charger_utilisateur(data):\n    return UtilisateurSchema().load(data)"
+  },
+  "T09": {
+    "reference": "from marshmallow import Schema, fields\nclass S(Schema):\n    nom = fields.String(required=True)\n    url = fields.Url(required=True)\n    description = fields.String()\ndef valider_website(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields\nclass S(Schema):\n    nom = fields.String(required=True)\n    url = fields.String(required=True)\n    description = fields.String()\ndef valider_website(data):\n    return S().load(data)"
+  },
+  "T10": {
+    "reference": "from marshmallow import Schema, fields\nclass S(Schema):\n    identifiant = fields.Integer()\n    email = fields.String()\n    mot_de_passe = fields.String(load_only=True)\ndef serialiser_compte(compte):\n    return S().dump(compte)",
+    "mauvaise_solution": "from marshmallow import Schema, fields\nclass S(Schema):\n    identifiant = fields.Integer()\n    email = fields.String()\n    mot_de_passe = fields.String()\ndef serialiser_compte(compte):\n    return S().dump(compte)"
+  },
+  "T11": {
+    "reference": "from marshmallow import Schema, fields, validate, validates, ValidationError\nclass S(Schema):\n    tags = fields.List(fields.String(validate=validate.Length(min=2, max=20)), required=True, validate=validate.Length(min=1))\n    @validates(\"tags\")\n    def uniques(self, value, **kwargs):\n        if len({t.lower() for t in value}) != len(value):\n            raise ValidationError(\"Tags en double.\")\ndef valider_tags(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields, validate\nclass S(Schema):\n    tags = fields.List(fields.String(validate=validate.Length(min=2, max=20)), required=True, validate=validate.Length(min=1))\ndef valider_tags(data):\n    return S().load(data)"
+  },
+  "T12": {
+    "reference": "from marshmallow import Schema, fields, validate\nclass Adresse(Schema):\n    rue = fields.String(required=True)\n    ville = fields.String(required=True)\n    code_postal = fields.String(required=True, validate=validate.Regexp(r\"^\\d{5}$\"))\nclass S(Schema):\n    nom = fields.String(required=True)\n    adresse = fields.Nested(Adresse, required=True)\ndef valider_adresse(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields\nclass Adresse(Schema):\n    rue = fields.String(required=True); ville = fields.String(required=True); code_postal = fields.String(required=True)\nclass S(Schema):\n    nom = fields.String(required=True)\n    adresse = fields.Nested(Adresse, required=True)\ndef valider_adresse(data):\n    return S().load(data)"
+  },
+  "T13": {
+    "reference": "from marshmallow import Schema, fields\nclass S(Schema):\n    id = fields.UUID(required=True)\n    nom = fields.String(required=True)\ndef charger_ressource(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields\nclass S(Schema):\n    id = fields.String(required=True)\n    nom = fields.String(required=True)\ndef charger_ressource(data):\n    return S().load(data)"
+  },
+  "T14": {
+    "reference": "from marshmallow import Schema, fields, validate\nclass S(Schema):\n    nom = fields.String(required=True, validate=validate.Length(min=2))\n    email = fields.Email(required=True)\n    mot_de_passe = fields.String(required=True, validate=validate.Length(min=8))\ndef valider_inscription(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields, validate, ValidationError\nclass S(Schema):\n    nom = fields.String(required=True, validate=validate.Length(min=2))\n    email = fields.Email(required=True)\n    mot_de_passe = fields.String(required=True, validate=validate.Length(min=8))\ndef valider_inscription(data):\n    try:\n        return S().load(data)\n    except ValidationError as e:\n        premier = sorted(e.messages)[0]\n        raise ValidationError({premier: e.messages[premier]})"
+  },
+  "T15": {
+    "reference": "from marshmallow import Schema, fields, validate, validates_schema, ValidationError\nclass S(Schema):\n    date_debut = fields.Date(required=True)\n    date_fin = fields.Date(required=True)\n    nombre_personnes = fields.Integer(required=True, validate=validate.Range(min=1, max=10))\n    @validates_schema\n    def ordre(self, data, **kwargs):\n        if data[\"date_fin\"] < data[\"date_debut\"]:\n            raise ValidationError(\"date_fin avant date_debut\", \"date_fin\")\ndef valider_reservation(data):\n    return S().load(data)",
+    "mauvaise_solution": "from marshmallow import Schema, fields, validate, validates_schema, ValidationError\nclass S(Schema):\n    date_debut = fields.Date(required=True)\n    date_fin = fields.Date(required=True)\n    nombre_personnes = fields.Integer(required=True, validate=validate.Range(min=1, max=10))\n    @validates_schema\n    def ordre(self, data, **kwargs):\n        if data[\"date_fin\"] <= data[\"date_debut\"]:\n            raise ValidationError(\"date_fin avant date_debut\", \"date_fin\")\ndef valider_reservation(data):\n    return S().load(data)"
   }
 }
