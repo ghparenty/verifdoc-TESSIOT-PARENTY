@@ -4,11 +4,50 @@ Une entrée par décision ou expérience, écrite AU MOMENT où elle est prise (
 journal à celles des commits). Au moins 12 entrées. Une hypothèse réfutée et bien analysée vaut autant
 qu'une hypothèse confirmée.
 
-## 2026-12-08 · Membre A · Découpage par symbole ou par fenêtre ?
-- **Contexte** : ce qui pose question, avec un exemple réel tiré de vos données.
-- **Hypothèse (écrite avant la mesure)** : « le découpage par symbole donnera un meilleur rappel@5 sur les
-  questions `parametre`, car ... ». Prédiction chiffrée si possible.
-- **Expérience** : configuration, commande exacte, commit (`git rev-parse --short HEAD`).
-- **Résultat** : chiffres (copiés de `evaluer.py`), fichier de résultats.
-- **Décision** : ce que l'on garde, ce que l'on abandonne, et pourquoi.
+## 2026-12-03 · Ewen et Grégoire · Choix des modèles
+- **Contexte** : le projet doit tourner en local, gratuitement, sur nos machines (PC Intel Core i5-1235U, 16 Go de RAM, sans GPU).
+- **Hypothèse** : pas de mesure à ce stade, c'est un choix de configuration.
+- **Expérience** : aucune.
+- **Résultat** : —
+- **Décision** : qwen3:1.7b (Ollama, Q4_K_M) pour la génération, intfloat/multilingual-e5-small pour l'encodeur, HuggingFaceTB/SmolLM2-360M-Instruct pour la LoRA. Cette configuration permet de tout faire tourner sur CPU avec 16 Go de RAM, sans GPU.
+- **Ce qui nous a surpris** :
+
+## 2026-12-04 · Ewen · Nettoyage du corpus
+- **Contexte** : la documentation extraite par le kit (113 symboles) contient des symboles dont la docstring vient de la bibliothèque standard (fields.IPv4/IPv6/IPv4Interface/IPv6Interface.DESERIALIZATION_CLASS, types.SchemaValidator, types.RenderModule) et du balisage Sphinx (:class:, :meth:, ``code``).
+- **Hypothèse** : pas de mesure à ce stade.
+- **Expérience** : `python scripts/preparer_corpus.py` (voir data/SOURCES.md).
+- **Résultat** : 107 symboles gardés, 7 492 mots ; guide utilisateur : 129 sections, 11 656 mots.
+- **Décision** : on retire les 6 symboles venant de la bibliothèque standard et on enlève le balisage Sphinx.
+- **Ce qui nous a surpris** :
+
+## 2026-12-04 · Ewen et Grégoire · Questions écrites par une IA
+- **Contexte** : 40 questions annotées sont à écrire en peu de temps.
+- **Hypothèse** : pas de mesure.
+- **Expérience** : aucune.
+- **Résultat** : —
+- **Décision** : on fait écrire 10 questions par Claude (Q01 à Q10, origine ia_relue) pour aller plus vite. On ne peut pas aller au-delà, le sujet limitant les questions d'origine IA à 25 % (10 sur 40). Toutes les autres questions sont écrites à la main.
+- **Ce qui nous a surpris** :
+
+## 2026-12-05 · Grégoire · Correction d'annotation sur Q12
+- **Contexte** : Q12 attendait comme réponse le paramètre inner de fields.List.
+- **Hypothèse** : pas de mesure.
+- **Expérience** : vérification dans la documentation et dans Python (marshmallow 4.4.0) : fields.List n'a pas de paramètre inner, le premier argument s'appelle cls_or_instance.
+- **Résultat** : l'erreur relevée par Claude est confirmée.
+- **Décision** : on garde la correction (réponse attendue : cls_or_instance, par exemple fields.List(fields.Int())).
+- **Ce qui nous a surpris** :
+
+## 2026-12-05 · Ewen et Grégoire · Taille du prompt RAG et num_ctx d'Ollama
+- **Contexte** : mesure du coût en tokens d'un prompt RAG à 5 passages (consigne + 5 passages + question).
+- **Hypothèse** : pas d'hypothèse écrite avant la mesure.
+- **Expérience** : `python scripts/tokenisation.py` (résultats : resultats/tokenisation.json).
+- **Résultat** : avec le tokenizer de Qwen3, 665 tokens en médiane et 2 842 dans le pire cas (les 5 passages les plus longs), ce qui peut dépasser la limite num_ctx par défaut d'Ollama ; la fenêtre du modèle (40 960 tokens) n'est pas en cause.
+- **Décision** : on augmente num_ctx dans les appels à Ollama.
+- **Ce qui nous a surpris** :
+
+## 2026-12-06 · Grégoire · Perplexité par type de texte et test « vrai ou inventé ? »
+- **Contexte** : lot 2. On mesure la perplexité de HuggingFaceTB/SmolLM2-135M sur trois catégories de textes (au moins 5 000 tokens chacune) : docstrings de marshmallow (anglais), code Python (exemples du guide et solutions de référence des tâches), texte français (nos questions et réponses, sujet et consigne du kit). On compare aussi la log-probabilité donnée à 26 paires vrai nom / nom inventé dans le même contexte (par exemple fields.Email / fields.Phone, Schema.load / Schema.load_and_validate).
+- **Hypothèse (écrite avant la mesure)** : la perplexité sera la plus basse sur le code, car c'est un texte très structuré et le modèle a sûrement été pré-entraîné sur du code. Elle sera plus haute sur la documentation, du texte anglais mais très spécifique, avec des termes précis. Elle sera la plus haute sur le texte français, car le modèle n'a pas dû voir énormément de français par rapport à l'anglais pendant son pré-entraînement. Pour le second test, le vrai nom aura une log-probabilité supérieure dans la plupart des cas (plus de 50 % des paires), mais cela ne suffira pas pour déterminer si un nom est une hallucination ou non.
+- **Expérience** : `python scripts/perplexite.py --modele HuggingFaceTB/SmolLM2-135M`, puis `python evaluer.py ppl resultats/ppl.jsonl resultats/vrai_faux.jsonl` ; commit :
+- **Résultat** :
+- **Décision** :
 - **Ce qui nous a surpris** :
