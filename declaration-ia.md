@@ -12,6 +12,7 @@ Une déclaration complète n'est jamais pénalisée. Une déclaration absente ou
 | Claude (Anthropic), Opus 5.5 | Lot 2 : script de comparaison des tokenizers Qwen3 / SmolLM2 et du coût d'un prompt RAG | scripts/tokenisation.py, resultats/tokenisation*.* | script exécuté sur notre machine ; découpages et chiffres à interpréter par nous dans le rapport |
 | Claude (Anthropic), Opus 5.5 | Mise en forme JSON des 15 tâches (énoncés et tests écrits par nous), solutions de référence et mauvaises solutions, script de vérification des tests | data/taches.jsonl, data/taches_references.json, scripts/verifier_taches.py | tests de notre main ; chaque test passe sur la référence et échoue sur la mauvaise solution |
 | Claude (Anthropic), Opus 5.5 | Lot 3 : génération des 150 + 30 exemples LoRA à partir du corpus | scripts/generer_lora.py, data/lora/*.jsonl | 30 exemples relus à la main par B (champ relu) ; symboles vérifiés par import, codes exécutés |
+| Claude (Anthropic), Opus 5.5 | Lot 2 : script de perplexité par catégorie et du test vrai/inventé, choix des 26 paires (noms vérifiés par import) | scripts/perplexite.py, resultats/ppl.jsonl, resultats/vrai_faux.jsonl | hypothèses, décision et analyse écrites par nous (journal du 6 décembre) ; script exécuté sur notre machine |
 | Claude (Anthropic), Opus 5.5 | Assistance prévue à l'écriture du code (lots 2 à 6), à compléter au fil du projet | src/verifdoc/ | à préciser pour chaque fichier concerné |
 
 ## Questions et tâches proposées par une IA
