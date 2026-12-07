@@ -55,6 +55,8 @@ def main():
     ap.add_argument("--taches", default="data/taches.jsonl")
     ap.add_argument("--sortie", default="resultats/taches.jsonl")
     ap.add_argument("--prefixe", default="llm_seul", help="début du nom de configuration")
+    ap.add_argument("--max-tokens", type=int, default=None,
+                    help="limite de tokens générés (num_predict) ; sans limite par défaut")
     a = ap.parse_args()
 
     taches = [json.loads(l) for l in Path(a.taches).read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -67,14 +69,16 @@ def main():
                 for essai in range(1, a.essais + 1):
                     msg, m = discuter(a.modele, [{"role": "system", "content": SYSTEME},
                                                  {"role": "user", "content": t["enonce"]}],
-                                      temperature=T, graine=1000 * essai + int(t["id"][1:]))
+                                      temperature=T, graine=1000 * essai + int(t["id"][1:]),
+                                      max_tokens=a.max_tokens)
                     code = extraire_code(msg.get("content", ""))
                     ok, err = juger(code, t["tests"])
                     reussis += ok
                     ligne = {"tid": t["id"], "config": config, "essai": essai, "code": code, "reussi": ok,
                              "etapes": 1, "latence_s": m["latence_s"], "bloque": False,
                              "modele": a.modele, "temperature": T, "tokens_generes": m["tokens_generes"],
-                             "tokens_par_s": m["tokens_par_s"], "erreur": None if ok else err}
+                             "tokens_par_s": m["tokens_par_s"], "arret": m["arret"],
+                             "erreur": None if ok else err}
                     out.write(json.dumps(ligne, ensure_ascii=False) + "\n")
                     out.flush()
                     print(f"{config} {t['id']} essai {essai} : {'réussi' if ok else 'échec'} "

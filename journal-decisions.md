@@ -68,7 +68,9 @@ qu'une hypothèse confirmée.
 ## 2026-12-07 · Ewen · Température et pass@k (LLM seul)
 - **Contexte** : lot 3. On mesure pass@1 et pass@5 de qwen3:1.7b-q4_K_M, sans RAG, sur les 15 tâches (5 essais par tâche) à 4 températures : 0 ; 0,4 ; 0,8 ; 1,2. Le script fixe une graine par essai (1000 × essai + numéro de tâche) : à T = 0, les 5 essais d'une tâche sont donc identiques et pass@5 = pass@1 par construction.
 - **Hypothèse (écrite avant la mesure)** : pass@1 va diminuer un peu quand T va augmenter, pass@5 va diminuer encore plus.
-- **Expérience** : `PYTHONPATH=src python -m verifdoc.llm_seul --modele qwen3:1.7b-q4_K_M --temperatures 0 0.4 0.8 1.2 --essais 5`, puis `python evaluer.py taches data/taches.jsonl resultats/taches.jsonl --k 5`. Machine : MacBook Air (Apple Silicon), sur secteur (le PC d'Ewen n'était pas disponible). Commit :
-- **Résultat** :
-- **Décision** :
+- **Expérience** : `PYTHONPATH=src python -m verifdoc.llm_seul --modele qwen3:1.7b-q4_K_M --temperatures 0 0.4 0.8 1.2 --essais 5`. À T = 0,8, une génération (T05, essai 1) est partie en boucle et a dépassé le délai de 600 s ; T = 0,8 et 1,2 ont donc été relancés avec `--max-tokens 2048` (option num_predict d'Ollama, ajoutée à src/verifdoc/llm_seul.py et ollama_client.py) : une génération coupée compte comme un échec (champ `arret` = length). T = 0 et 0,4 n'ont pas été relancés (au plus 266 tokens générés, la limite ne change rien). Puis `python evaluer.py taches data/taches.jsonl resultats/taches.jsonl --k 5 --rejouer` et `python scripts/courbe_temperature.py` (figure resultats/temperature_passk.png). Machine : MacBook Air (Apple Silicon), sur secteur (le PC d'Ewen n'était pas disponible). Commit :
+- **Résultat** : pass@1 diminue bien de 0,4 à 1,2, mais vaut 0 quand T vaut 0. Par contre pass@5 ne diminue pas.
+- **Décision** : on voit que T = 0,4 donne les meilleurs résultats en pass@1. Donc, on reste sur T=0,4.
 - **Ce qui nous a surpris** :
+  - Contrairement à pass@1, pass@5 ne baisse pas avec T.
+  - À T=0, aucune tâche ne réussit.
