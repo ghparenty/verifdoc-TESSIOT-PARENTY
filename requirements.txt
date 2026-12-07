@@ -1,0 +1,3 @@
+# Versions figées (Python 3.12, macOS arm64 et Windows 11)
+marshmallow==4.4.0
+transformers==5.26.0
