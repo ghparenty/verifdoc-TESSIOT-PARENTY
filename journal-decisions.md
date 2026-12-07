@@ -64,3 +64,11 @@ qu'une hypothèse confirmée.
   - Le débit de tokens varie beaucoup sur ordinateur portable, il est plus important s'il est branché.
   - La mémoire réellement occupée en RAM est moins grande que celle qu'on avait calculée.
   - La performance du modèle est mauvaise, 1 seule tâche sur 15 est réussie au moins une fois...
+
+## 2026-12-07 · Ewen · Température et pass@k (LLM seul)
+- **Contexte** : lot 3. On mesure pass@1 et pass@5 de qwen3:1.7b-q4_K_M, sans RAG, sur les 15 tâches (5 essais par tâche) à 4 températures : 0 ; 0,4 ; 0,8 ; 1,2. Le script fixe une graine par essai (1000 × essai + numéro de tâche) : à T = 0, les 5 essais d'une tâche sont donc identiques et pass@5 = pass@1 par construction.
+- **Hypothèse (écrite avant la mesure)** : pass@1 va diminuer un peu quand T va augmenter, pass@5 va diminuer encore plus.
+- **Expérience** : `PYTHONPATH=src python -m verifdoc.llm_seul --modele qwen3:1.7b-q4_K_M --temperatures 0 0.4 0.8 1.2 --essais 5`, puis `python evaluer.py taches data/taches.jsonl resultats/taches.jsonl --k 5`. Machine : MacBook Air (Apple Silicon), sur secteur (le PC d'Ewen n'était pas disponible). Commit :
+- **Résultat** :
+- **Décision** :
+- **Ce qui nous a surpris** :
