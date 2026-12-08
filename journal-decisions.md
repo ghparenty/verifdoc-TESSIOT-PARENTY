@@ -74,3 +74,11 @@ qu'une hypothèse confirmée.
 - **Ce qui nous a surpris** :
   - Contrairement à pass@1, pass@5 ne baisse pas avec T.
   - À T=0, aucune tâche ne réussit.
+
+## 2026-12-08 · Ewen · Premier tableau de recherche : découpage × BM25 / dense / RRF
+- **Contexte** : lot 4. On cherche quelle méthode retrouve le mieux, pour une question en français, le passage de la documentation (en anglais) qui contient la réponse. Corpus : 107 symboles de marshmallow 4.4.0 et 129 sections du guide (236 documents). Deux découpages : par symbole (un passage par symbole, coupé au-delà de 300 mots : 261 passages) et par fenêtre fixe de 120 mots avec 30 mots de recouvrement (411 passages). Trois recherches : BM25 (rank-bm25, mots en minuscules), dense (intfloat/multilingual-e5-small, préfixes "query:" et "passage:", similarité cosinus) et hybride RRF (k = 60). On garde les 10 premiers passages. Mesure sur les 33 questions qui ont une preuve (les 7 questions inexistant n'en ont pas) : rappel@1, rappel@5, MRR, par configuration et par type de question (`evaluer.py recherche`).
+- **Hypothèse (écrite avant la mesure)** : les méthodes par recherche de mots exacts ne seront pas très performantes, car il peut y avoir des fautes dans la question. Et la méthode dense sera un peu plus performante car elle pourra retrouver l'extrait de la doc qui correspond à la question. Je pense que la performance sera meilleure sur la méthode RRF qui fusionne les deux.
+- **Expérience** : `python scripts/recherche.py`, puis `python evaluer.py recherche data/questions.jsonl resultats/recherche.jsonl`. Machine : MacBook Air (Apple Silicon). Commit :
+- **Résultat** :
+- **Décision** :
+- **Ce qui nous a surpris** :

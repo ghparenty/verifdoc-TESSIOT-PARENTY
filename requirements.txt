@@ -1,3 +1,10 @@
 # Versions figées (Python 3.12, macOS arm64 et Windows 11)
 marshmallow==4.4.0
 transformers==5.26.0
+torch==2.15.0
+peft==0.22.0
+trl==1.19.0
+datasets==5.2.0
+rank-bm25==0.2.2
+sentence-transformers==6.3.0
+matplotlib==3.11.2
