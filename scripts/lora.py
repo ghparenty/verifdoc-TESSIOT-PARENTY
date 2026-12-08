@@ -38,7 +38,7 @@ def lire(p):
     return [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
 
 
-def generer(model, tok, exemples, appareil, max_new, lot=6):
+def generer(model, tok, exemples, appareil, max_new, lot=3):
     """Génération gloutonne par lots (padding à gauche). Renvoie [(sortie, latence_s par exemple)]."""
     tok.padding_side = "left"
     model.eval()
@@ -93,6 +93,9 @@ def main():
     print("génération AVANT (base)")
     avant = generer(model, tok, test, appareil, max_new)
 
+    if appareil == "mps":
+        torch.mps.empty_cache()
+
     # ---- LoRA
     cfg_lora = LoraConfig(r=8, lora_alpha=16, lora_dropout=0.05, bias="none", task_type="CAUSAL_LM",
                           target_modules=["q_proj", "k_proj", "v_proj", "o_proj"])
@@ -109,7 +112,8 @@ def main():
         output_dir=str(RACINE / "sorties_lora"),
         num_train_epochs=a.epoques,
         max_steps=2 if a.rapide else -1,
-        per_device_train_batch_size=4, per_device_eval_batch_size=4,
+        per_device_train_batch_size=1, gradient_accumulation_steps=4,  # lot effectif de 4 (8 Go de RAM : OOM mps avec 4 d'un coup)
+        per_device_eval_batch_size=1, gradient_checkpointing=True,
         learning_rate=2e-4, lr_scheduler_type="linear", warmup_steps=5,
         eval_strategy="steps", eval_steps=1 if a.rapide else 10,
         logging_steps=1 if a.rapide else 5,
@@ -151,6 +155,8 @@ def main():
     fig.savefig(dossier / "lora_pertes.png", dpi=120)
 
     # ---- après : modèle + adaptateur
+    if appareil == "mps":
+        torch.mps.empty_cache()
     print("génération APRÈS (lora)")
     apres = generer(model, tok, test, appareil, max_new)
 
