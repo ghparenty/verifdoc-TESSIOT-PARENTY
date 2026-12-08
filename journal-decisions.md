@@ -82,3 +82,12 @@ qu'une hypothèse confirmée.
 - **Résultat** : La méthode avec le meilleur résultat est symbole+dense, avec un rappel@5 de 0,52. Ça reste un résultat assez faible...
 - **Décision** : On garde la méthode avec le meilleur résultat (symbole+dense), mais il faudra fournir plus de 5 extraits de contexte pour augmenter les chances d'avoir un extrait pertinent.
 - **Ce qui nous a surpris** : Contrairement à l'hypothèse, RRF n'est pas meilleur que les autres méthodes, elle n'arrive que troisième après symbole+dense et fenêtre+dense. Mais toutes les méthodes qui marchent le mieux utilisent dense comme on l'a prédit.
+
+## 2026-12-08 · Grégoire · LoRA pour le format JSON {reponse, symboles, code}
+- **Contexte** : lot 3. On adapte HuggingFaceTB/SmolLM2-360M-Instruct avec LoRA (peft + trl) pour qu'il réponde toujours au format JSON {reponse, symboles, code}, en citant les sources et en refusant quand le symbole demandé n'existe pas. Données : 150 exemples d'entraînement et 30 de test (data/lora/, graine 2026, découpage par symbole, 20 % de refus sur des noms inventés). La consigne système demande déjà ce format avant l'entraînement. On compare le même modèle avec le même prompt, avant et après LoRA, sur les 30 exemples de test (`evaluer.py format`) : taux de JSON valide et taux de symboles existants.
+  Calcul à la main des paramètres entraînables (r × (d_in + d_out) par matrice adaptée) : 32 couches, d_model = 960, 15 têtes de requête et 5 têtes clé/valeur de dimension 64 (k et v de sortie 320), MLP de 2 560. Avec r = 8 sur q, k, v, o : 8 × (960 + 960) = 15 360 pour q et o, 8 × (960 + 320) = 10 240 pour k et v, soit 51 200 par couche et 1 638 400 au total (≈ 0,45 % des paramètres). En ajoutant gate, up et down (8 × (960 + 2 560) = 28 160 chacune) : 4 341 760 (≈ 1,2 %). Choix retenu : r = 8 sur q, k, v, o seulement (le moins de paramètres).
+- **Hypothèse (écrite avant la mesure)** : le taux de JSON valides va nettement augmenter après l'entraînement LoRA. Il ne sera pas encore parfait, mais suffisant pour que le modèle soit utilisable. Même si on lui donne déjà la consigne de respecter le format, un entraînement LoRA devrait donner de meilleurs résultats car ça vient directement changer les répartitions de probabilités de prochain token en sortie du réseau. Le taux de symboles existants va lui aussi monter, car on va augmenter leur probabilité d'apparition avec le LoRA.
+- **Expérience** :
+- **Résultat** :
+- **Décision** :
+- **Ce qui nous a surpris** :
