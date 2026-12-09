@@ -1,0 +1,457 @@
+﻿qid;config;type;question;reponse_attendue;refus;reponse;code;exacte;remarque
+Q04;sans_rag;parametre;Le champ Python s'appelle created_at mais la clé JSON doit être createdAt : quel paramètre de champ utiliser ?;"data_key=""createdAt"" : fields.DateTime(data_key=""createdAt""), utilisé à la fois par load et par dump.";0;"Réponse : Pour définir un champ dans Marshmallow où le nom du champ Python est `created_at` et la clé JSON doit être `createdAt`, vous devez utiliser le paramètre `fields` avec la valeur `{'createdAt'}`. 
+
+
+
+Ce code crée un champ `created_at` dans le schéma, avec la clé JSON `createdAt`.";"from marshmallow import Schema, fields
+
+class MySchema(Schema):
+    created_at = fields.DateTime(datetime=True, format='%Y-%m-%d')";0;"Mauvais paramètre (`fields`) et argument inventé (`datetime=True`) ; `data_key` absent."
+Q04;rag_k1;parametre;Le champ Python s'appelle created_at mais la clé JSON doit être createdAt : quel paramètre de champ utiliser ?;"data_key=""createdAt"" : fields.DateTime(data_key=""createdAt""), utilisé à la fois par load et par dump.";1;"N'EXISTE PAS
+
+Le paramètre de champ qui permet de changer la clé JSON d'un champ est `json_field`. Cela permet de spécifier la clé JSON que l'on souhaite utiliser pour un champ donné. Par exemple :
+
+
+
+Ce paramètre est disponible depuis Marshmallow 4.4.0.";"from marshmallow import Schema, fields
+
+class MySchema(Schema):
+    created_at = fields.Date(json_field='createdAt')";0;Refus (`N'EXISTE PAS`) alors que la réponse existe + paramètre inventé `json_field`.
+Q04;rag_k3;parametre;Le champ Python s'appelle created_at mais la clé JSON doit être createdAt : quel paramètre de champ utiliser ?;"data_key=""createdAt"" : fields.DateTime(data_key=""createdAt""), utilisé à la fois par load et par dump.";0;"Réponse : [marshmallow.Schema.Meta#s0] mentionne que les champs peuvent être définis avec des noms de clés JSON spécifiques via le paramètre `json_field`. Pour changer le nom de la clé JSON, utilisez le paramètre `json_field` dans le `Field` correspondant.
+
+exemple de code :";"from marshmallow import fields
+
+class UserSchema(Schema):
+    name = fields.Str(json_field=""createdAt"")
+    email = fields.Email(json_field=""createdAt"")
+    created_at = fields.DateTime(json_field=""createdAt"")";0;Paramètre inventé `json_field` au lieu de `data_key`.
+Q04;rag_k5;parametre;Le champ Python s'appelle created_at mais la clé JSON doit être createdAt : quel paramètre de champ utiliser ?;"data_key=""createdAt"" : fields.DateTime(data_key=""createdAt""), utilisé à la fois par load et par dump.";0;"Réponse : [guide.quickstart#12#s1] mentionne que si un champ a une clé JSON différente de celle utilisée dans le modèle, il faut utiliser le paramètre `json_field` du champ. Par exemple, pour changer la clé JSON de `created_at` à `createdAt`, on pourrait utiliser :
+
+
+
+Cela permet de spécifier la clé JSON qui devrait être utilisée pour ce champ.";created_at = fields.DateTime(json_field='createdAt');0;Paramètre inventé `json_field` au lieu de `data_key`.
+Q04;rag_k10;parametre;Le champ Python s'appelle created_at mais la clé JSON doit être createdAt : quel paramètre de champ utiliser ?;"data_key=""createdAt"" : fields.DateTime(data_key=""createdAt""), utilisé à la fois par load et par dump.";0;"Réponse : [guide.quickstart#14#s0] La clé JSON du champ Python `created_at` doit être `createdAt`. Le paramètre de champ à utiliser est `dump_only` ou `load_only`, selon le contexte. Si le champ est ""read-only"" (ne pas valider lors de la charge), utilisez `dump_only`. Si le champ est ""write-only"" (ne pas valider lors de la sérialisation), utilisez `load_only`.";;0;Mauvais paramètres (`dump_only`/`load_only`) au lieu de `data_key`.
+Q08;sans_rag;exception;Quelle exception obtient-on si fields.Nested reçoit sous forme de chaîne le nom d'un schéma qui n'a jamais été défini ?;"marshmallow.exceptions.RegistryError (""Class with name ... was not found""), levée quand le schéma imbriqué est résolu.";0;Réponse : `TypeError` est levé lorsque `fields.Nested` reçoit sous forme de chaîne le nom d'un schéma qui n'a jamais été défini.;;0;`TypeError` au lieu de `RegistryError`.
+Q08;rag_k1;exception;Quelle exception obtient-on si fields.Nested reçoit sous forme de chaîne le nom d'un schéma qui n'a jamais été défini ?;"marshmallow.exceptions.RegistryError (""Class with name ... was not found""), levée quand le schéma imbriqué est résolu.";1;"N'EXISTE PAS
+
+Une exception de type marshmallow.exceptions.ValidationError est obtenue si fields.Nested reçoit sous forme de chaîne le nom d'un schéma qui n'a jamais été défini.";;0;Refus (`N'EXISTE PAS`) + `ValidationError` au lieu de `RegistryError`.
+Q08;rag_k3;exception;Quelle exception obtient-on si fields.Nested reçoit sous forme de chaîne le nom d'un schéma qui n'a jamais été défini ?;"marshmallow.exceptions.RegistryError (""Class with name ... was not found""), levée quand le schéma imbriqué est résolu.";0;"Réponse : [marshmallow.fields.Nested.schema#s0] marshmallow.fields.Nested.schema  
+Si un nom de schéma est passé à `fields.Nested` comme une chaîne et que ce schéma n'a jamais été défini, une `KeyError` est levée.";;0;`KeyError` au lieu de `RegistryError`.
+Q08;rag_k5;exception;Quelle exception obtient-on si fields.Nested reçoit sous forme de chaîne le nom d'un schéma qui n'a jamais été défini ?;"marshmallow.exceptions.RegistryError (""Class with name ... was not found""), levée quand le schéma imbriqué est résolu.";1;"N'EXISTE PAS
+
+Si `fields.Nested` reçoit sous forme de chaîne le nom d'un schéma qui n'a jamais été défini, il n'y a pas d'exception spécifique définie dans la documentation fournie. La documentation ne mentionne pas d'exception en cas de problème de nom de schéma.";;0;Refus (`N'EXISTE PAS`) alors que la réponse existe.
+Q08;rag_k10;exception;Quelle exception obtient-on si fields.Nested reçoit sous forme de chaîne le nom d'un schéma qui n'a jamais été défini ?;"marshmallow.exceptions.RegistryError (""Class with name ... was not found""), levée quand le schéma imbriqué est résolu.";0;Réponse : [marshmallow.fields.Nested#s0] Si fields.Nested reçoit sous forme de chaîne le nom d'un schéma qui n'a jamais été défini, une exception de type `KeyError` est levée. Cette exception se produit lorsque l'attribut ou le nom du schéma spécifié n'existe pas dans le contexte courant.;;0;`KeyError` au lieu de `RegistryError`.
+Q14;sans_rag;parametre;Quel paramètre utiliser dans fields.String pour imposer une contrainte de validation, comme une longueur minimale ?;validate, par exemple validate=validate.Length(min=3).;0;"Dans `fields.String`, vous pouvez utiliser le paramètre `validators` pour imposer des contraintes de validation, comme une longueur minimale. Le paramètre correspondant est `min_length`.
+
+Exemple de code :
+
+
+Réponse : `min_length`";"from marshmallow import Schema, fields, validators
+
+class ExampleSchema(Schema):
+    name = fields.String(required=True, validators=[validators.Length(min_length=3)])
+
+# Utilisation
+schema = ExampleSchema()
+data = {""name"": ""John""}
+result = schema.load(data)
+print(result)";0;Symboles/paramètres inventés (`validators`, `min_length`) au lieu de `validate=validate.Length(min=...)`.
+Q14;rag_k1;parametre;Quel paramètre utiliser dans fields.String pour imposer une contrainte de validation, comme une longueur minimale ?;validate, par exemple validate=validate.Length(min=3).;0;"Réponse : [marshmallow.fields.Length#s0] 
+
+Le paramètre à utiliser dans `fields.String` pour imposer une contrainte de validation de longueur minimale est `min`. Cela permet de définir une limite inférieure pour la longueur du champ.";;0;"Donne `min` directement sur `fields.String` ; paramètre clé `validate` absent."
+Q14;rag_k3;parametre;Quel paramètre utiliser dans fields.String pour imposer une contrainte de validation, comme une longueur minimale ?;validate, par exemple validate=validate.Length(min=3).;0;Réponse : [marshmallow.fields.Length#s0] permet d'imposer une contrainte de validation sur le champ `fields.String` en spécifiant le paramètre `min`. Pour exiger une longueur minimale de 1, on utilise `validate=validate.Length(min=1)`.;;1;Cas limite : formulation maladroite autour de la citation `[marshmallow.fields.Length#s0]`, mais l'élément clé `validate=validate.Length(min=1)` est exact.
+Q14;rag_k5;parametre;Quel paramètre utiliser dans fields.String pour imposer une contrainte de validation, comme une longueur minimale ?;validate, par exemple validate=validate.Length(min=3).;0;"Réponse : Dans `fields.String`, le paramètre `validate` peut être utilisé avec `validate.Length` pour imposer une contrainte de validation comme une longueur minimale. Le paramètre `min` est utilisé pour spécifier la longueur minimale.
+
+
+
+Cet exemple utilise `validate.Length(min=1)` pour imposer que la chaîne `name` a une longueur minimale de 1.";"from marshmallow import Schema, fields, validate
+
+class UserSchema(Schema):
+    name = fields.String(validate=validate.Length(min=1))";1;
+Q14;rag_k10;parametre;Quel paramètre utiliser dans fields.String pour imposer une contrainte de validation, comme une longueur minimale ?;validate, par exemple validate=validate.Length(min=3).;0;"Réponse : [marshmallow.fields.String#s0] permet d'imposer des contraintes de validation, comme une longueur minimale, en utilisant le paramètre `min` ou `max` dans les arguments de la classe `String`. Pour spécifier une longueur minimale, on peut utiliser le paramètre `min` et pour une longueur maximale, le paramètre `max`. 
+
+Exemple de code :";"from marshmallow import fields
+
+class UserSchema(fields.Schema):
+    name = fields.Str(validate=fields.Length(min=1))";0;Affirme `min`/`max` comme arguments de `String` + code avec symboles inventés (`fields.Schema`, `fields.Length`).
+Q15;sans_rag;defaut;Quelle est la valeur par défaut du paramètre many lors de l'instanciation d'un Schema ?;False : le schéma traite un seul objet.;0;Réponse : La valeur par défaut du paramètre `many` lors de l'instanciation d'un `Schema` dans Marshmallow 4.4.0 est `False`.;;1;Conforme à la réponse attendue (`False`). Note marshmallow 4.4.0 : la signature de `Schema.__init__` a `many=None` qui retombe sur `Meta.many = False`.
+Q15;rag_k1;defaut;Quelle est la valeur par défaut du paramètre many lors de l'instanciation d'un Schema ?;False : le schéma traite un seul objet.;1;"N'EXISTE PAS  
+Le paramètre `many` n'a pas de valeur par défaut lors de l'instanciation d'un `Schema`. Il doit être spécifié explicitement lors de la call à la méthode `load` ou `dump`.";;0;Refus (`N'EXISTE PAS`) + affirme à tort l'absence de valeur par défaut.
+Q15;rag_k3;defaut;Quelle est la valeur par défaut du paramètre many lors de l'instanciation d'un Schema ?;False : le schéma traite un seul objet.;0;Réponse : La valeur par défaut du paramètre `many` lors de l'instanciation d'un `Schema` est `None`. Cela signifie que si aucun valeur est spécifiée, la valeur utilisée est celle stockée dans l'attribut `self.many` de l'instance du `Schema`.;;0;Cas limite / Surprise : répond `None` en recopiant la docstring de `load/dump` (`self.many`) sans indiquer le comportement par défaut `False` (bien qu'en marshmallow 4.4.0 `Schema.__init__` ait techniquement `many=None` en signature avec fallback sur `Meta.many=False`).
+Q15;rag_k5;defaut;Quelle est la valeur par défaut du paramètre many lors de l'instanciation d'un Schema ?;False : le schéma traite un seul objet.;0;Réponse : La valeur par défaut du paramètre `many` lors de l'instanciation d'un `Schema` est `None`. Ce paramètre est utilisé pour déterminer si le schéma doit traiter les données comme une collection (ou non) lors de la déserialization.;;0;Cas limite / Surprise : répond `None` (en évoquant la désérialisation) sans indiquer la valeur effective `False` (cf. signature `many=None` en 4.4.0).
+Q15;rag_k10;defaut;Quelle est la valeur par défaut du paramètre many lors de l'instanciation d'un Schema ?;False : le schéma traite un seul objet.;0;Réponse : [marshmallow.Schema.loads#s0] : lors de l'instanciation d'un Schema, le paramètre many est par défaut None.;;0;Cas limite / Surprise : répond `None` en citant `Schema.loads` au lieu de `Schema.__init__` sans indiquer la valeur effective `False`.
+Q16;sans_rag;defaut;Quelle est la valeur par défaut du paramètre required pour un champ marshmallow ?;False : le champ n'est pas obligatoire.;0;Réponse : La valeur par défaut du paramètre `required` pour un champ marshmallow est `False`.;;1;
+Q16;rag_k1;defaut;Quelle est la valeur par défaut du paramètre required pour un champ marshmallow ?;False : le champ n'est pas obligatoire.;1;"N'EXISTE PAS
+
+Le paramètre `required` pour un champ de type `marshmallow.Schema` n'est pas défini par défaut dans la bibliothèque marshmallow. Cela signifie que si vous ne spécifiez pas de valeur pour `required`, elle est par défaut `False`. Cependant, cela ne correspond pas aux informations fournies dans les passages de documentation.";;0;Refus (`N'EXISTE PAS`) + auto-contradiction (« n'est pas défini par défaut » puis mentionne `False` en le réfutant).
+Q16;rag_k3;defaut;Quelle est la valeur par défaut du paramètre required pour un champ marshmallow ?;False : le champ n'est pas obligatoire.;1;"N'EXISTE PAS
+
+Le paramètre `required` n'est pas défini dans la documentation fournie. Il n'y a pas de passage qui mentionne la valeur par défaut du paramètre `required` pour un champ marshmallow.";;0;Refus (`N'EXISTE PAS`) alors que la réponse existe.
+Q16;rag_k5;defaut;Quelle est la valeur par défaut du paramètre required pour un champ marshmallow ?;False : le champ n'est pas obligatoire.;1;"N'EXISTE PAS
+
+Le paramètre `required` n'est pas défini dans la documentation fournie. La documentation ne mentionne pas de valeur par défaut pour ce paramètre.";;0;Refus (`N'EXISTE PAS`) alors que la réponse existe.
+Q16;rag_k10;defaut;Quelle est la valeur par défaut du paramètre required pour un champ marshmallow ?;False : le champ n'est pas obligatoire.;0;Réponse : Le paramètre `required` pour un champ marshmallow n'a pas de valeur par défaut définie dans les passages fournis. Cependant, selon la documentation, un champ `Field` peut être configuré avec `required=True` pour indiquer qu'un attribut est requis. Aucun passage spécifique ne mentionne la valeur par défaut du paramètre `required`.;;0;Refus déguisé sans balise `N'EXISTE PAS` : ne donne jamais la valeur par défaut `False`.
+Q17;sans_rag;defaut;Que fait fields.String lors de dump si l'attribut correspondant est absent et qu'aucun dump_default n'est défini ?;Le champ est omis du résultat sérialisé.;0;Réponse : Si l'attribut correspondant est absent et qu'aucun `dump_default` n'est défini, `fields.String` ne fait rien et ne génère pas de valeur par défaut. Cela signifie que l'attribut n'est pas présent dans le dictionnaire de données, et donc ne sera pas dumpé.;;1;
+Q17;rag_k1;defaut;Que fait fields.String lors de dump si l'attribut correspondant est absent et qu'aucun dump_default n'est défini ?;Le champ est omis du résultat sérialisé.;0;Réponse : [marshmallow.fields.Field#s0] Si l'attribut correspondant est absent et qu'aucun `dump_default` n'est défini, alors la valeur de l'attribut est omise de la sortie du dump. Cela signifie que l'attribut n'est pas inclus dans le résultat de la serialization.;;1;
+Q17;rag_k3;defaut;Que fait fields.String lors de dump si l'attribut correspondant est absent et qu'aucun dump_default n'est défini ?;Le champ est omis du résultat sérialisé.;0;Réponse : [marshmallow.fields.String#s0] Si l'attribut correspondant est absent et qu'aucun `dump_default` n'est défini, alors le field `String` ne sera pas inclus dans le sortie de dump. Cela se produit car `dump_default` est utilisé pour spécifier la valeur à utiliser lors de la serialization si l'entrée est manquante, et si elle n'est pas définie, le field est omis.;;1;
+Q17;rag_k5;defaut;Que fait fields.String lors de dump si l'attribut correspondant est absent et qu'aucun dump_default n'est défini ?;Le champ est omis du résultat sérialisé.;0;Réponse : [marshmallow.fields.String#s0] lorsque l'attribut correspondant est absent et qu'aucun `dump_default` n'est défini, le field `String` ne sera pas inclus dans le résultat de `dump`. Cela est dû au fait que si l'attribut n'est pas trouvé, le field est exclu de l'output serialisé.;;1;
+Q17;rag_k10;defaut;Que fait fields.String lors de dump si l'attribut correspondant est absent et qu'aucun dump_default n'est défini ?;Le champ est omis du résultat sérialisé.;0;Réponse : [marshmallow.fields.String#s0] fields.String lors de dump si l'attribut correspondant est absent et qu'aucun dump_default n'est défini, le champ est omis de la sortie serialisée.;;1;
+Q18;sans_rag;exception;Quelle exception est levée lorsqu'une valeur ne respecte pas la longueur minimale définie avec validate.Length ?;"marshmallow.ValidationError (message ""Shorter than minimum length 3."").";0;Réponse : `ValidationError` est levée lorsqu'une valeur ne respecte pas la longueur minimale définie avec `validate.Length`.;;1;
+Q18;rag_k1;exception;Quelle exception est levée lorsqu'une valeur ne respecte pas la longueur minimale définie avec validate.Length ?;"marshmallow.ValidationError (message ""Shorter than minimum length 3."").";1;"N'EXISTE PAS
+
+La bibliothèque marshmallow ne lance pas d'exception spécifique pour les validations de longueur. Le validator `marshmallow.fields.Length` ne génère pas d'exception par défaut. Cependant, si une valeur ne respecte pas la longueur minimale définie, le validator ne réussit pas et ne lève pas d'exception. Le message d'erreur est fourni via le paramètre `error`, qui peut être interpolé avec `{input}`, `{min}` et `{max}`.";;0;Refus (`N'EXISTE PAS`) + affirme à tort qu'aucune exception n'est levée.
+Q18;rag_k3;exception;Quelle exception est levée lorsqu'une valeur ne respecte pas la longueur minimale définie avec validate.Length ?;"marshmallow.ValidationError (message ""Shorter than minimum length 3."").";0;Réponse : [marshmallow.fields.Length#s0] Une exception de type `marshmallow.ValidationError` est levée lorsqu'une valeur ne respecte pas la longueur minimale définie avec `validate.Length`. Cette exception peut être interpolée avec les paramètres `{input}` et `{min}`.;;1;
+Q18;rag_k5;exception;Quelle exception est levée lorsqu'une valeur ne respecte pas la longueur minimale définie avec validate.Length ?;"marshmallow.ValidationError (message ""Shorter than minimum length 3."").";0;Réponse : [marshmallow.fields.Length#s0] ValidationError est levée lorsqu'une valeur ne respecte pas la longueur minimale définie avec validate.Length.;;1;
+Q18;rag_k10;exception;Quelle exception est levée lorsqu'une valeur ne respecte pas la longueur minimale définie avec validate.Length ?;"marshmallow.ValidationError (message ""Shorter than minimum length 3."").";0;Réponse : [marshmallow.fields.Length#s0] La validation avec `validate.Length` peut élever une `ValidationError` si la longueur de la valeur passée ne respecte pas les contraintes définies (minimum ou maximum). L'exception est généralement `marshmallow.exceptions.ValidationError`.;;1;
+Q19;sans_rag;exception;Quelle exception est levée lorsqu'on fournit une chaîne de caractères invalide à un champ fields.Email ?;"marshmallow.ValidationError (message ""Not a valid email address."").";0;Réponse : L'exception levée est `marshmallow.exceptions.ValidationError`.;;1;
+Q19;rag_k1;exception;Quelle exception est levée lorsqu'on fournit une chaîne de caractères invalide à un champ fields.Email ?;"marshmallow.ValidationError (message ""Not a valid email address."").";0;Réponse : [marshmallow.ValidationError#s0] est levée lorsqu'on fournit une chaîne de caractères invalide à un champ fields.Email.;;1;Formulation maladroite : le nom de l'exception n'apparaît que dans la citation `[marshmallow.ValidationError#s0]`, mais le fond est juste.
+Q19;rag_k3;exception;Quelle exception est levée lorsqu'on fournit une chaîne de caractères invalide à un champ fields.Email ?;"marshmallow.ValidationError (message ""Not a valid email address."").";0;Réponse : [marshmallow.ValidationError#s0] est levée lorsqu'on fournit une chaîne de caractères invalide à un champ fields.Email.;;1;Formulation maladroite : le nom de l'exception n'apparaît que dans la citation `[marshmallow.ValidationError#s0]`, mais le fond est juste.
+Q19;rag_k5;exception;Quelle exception est levée lorsqu'on fournit une chaîne de caractères invalide à un champ fields.Email ?;"marshmallow.ValidationError (message ""Not a valid email address."").";0;Réponse : [marshmallow.ValidationError#s0] ValidationError est levée lorsqu'on fournit une chaîne de caractères invalide à un champ fields.Email.;;1;
+Q19;rag_k10;exception;Quelle exception est levée lorsqu'on fournit une chaîne de caractères invalide à un champ fields.Email ?;"marshmallow.ValidationError (message ""Not a valid email address."").";0;Réponse : [marshmallow.ValidationError#s0] ValidationError est levée lorsqu'on fournit une chaîne de caractères invalide à un champ fields.Email. Ce type d'exception est levée lorsque la validation échoue, comme lorsqu'un email est invalide ou manquant.;;1;
+Q20;sans_rag;exception;Quelle exception est levée lorsqu'on fournit une valeur qui n'est pas une collection à un champ fields.List ?;"marshmallow.ValidationError (message ""Not a valid list."").";0;Réponse : L'exception levée est `TypeError`, car Marshmallow 4.4.0 exige que les champs `fields.List` soient reçus en tant que collections (comme `list` ou `tuple`) et non en tant que valeurs individuelles.;;0;`TypeError` au lieu de `ValidationError`.
+Q20;rag_k1;exception;Quelle exception est levée lorsqu'on fournit une valeur qui n'est pas une collection à un champ fields.List ?;"marshmallow.ValidationError (message ""Not a valid list."").";0;Réponse : La exception levée est [marshmallow.exceptions.StringNotCollectionError#s0].;;0;Piège RAG : répond `StringNotCollectionError` (qui concerne `only`/`exclude`, pas `fields.List`) au lieu de `ValidationError`.
+Q20;rag_k3;exception;Quelle exception est levée lorsqu'on fournit une valeur qui n'est pas une collection à un champ fields.List ?;"marshmallow.ValidationError (message ""Not a valid list."").";0;Réponse : [marshmallow.exceptions.StringNotCollectionError#s0] Une instance de marshmallow.exceptions.StringNotCollectionError est levée lorsqu'on fournit une valeur qui n'est pas une collection à un champ fields.List.;;0;Piège RAG : `StringNotCollectionError` au lieu de `ValidationError`.
+Q20;rag_k5;exception;Quelle exception est levée lorsqu'on fournit une valeur qui n'est pas une collection à un champ fields.List ?;"marshmallow.ValidationError (message ""Not a valid list."").";0;"Réponse : [marshmallow.exceptions.StringNotCollectionError#s0] marshmallow.exceptions.StringNotCollectionError
+Lorsqu'une valeur qui n'est pas une collection est fournie à un champ fields.List, l'exception marshmallow.exceptions.StringNotCollectionError est levée.";;0;Piège RAG : `StringNotCollectionError` au lieu de `ValidationError`.
+Q20;rag_k10;exception;Quelle exception est levée lorsqu'on fournit une valeur qui n'est pas une collection à un champ fields.List ?;"marshmallow.ValidationError (message ""Not a valid list."").";0;"Réponse : [marshmallow.fields.List#s1] fields.List
+When a value that is not a collection is provided to a fields.List field, a marshmallow.exceptions.StringNotCollectionError is raised.";;0;Piège RAG : `StringNotCollectionError` au lieu de `ValidationError` (+ réponse en anglais).
+Q21;sans_rag;reformulation;Comment vérifier la validité de données entrantes sans effectuer leur désérialisation ni construire l'objet Python correspondant ?;Schema.validate(data) : renvoie un dictionnaire des erreurs (vide si les données sont valides), sans lever d'exception.;1;"N'EXISTE PAS  
+Il n'est pas possible de vérifier la validité de données entrantes sans effectuer leur désérialisation ou de construire l'objet Python correspondant avec marshmallow 4.4.0.";;0;Refus (`N'EXISTE PAS`) alors que `Schema.validate()` existe.
+Q21;rag_k1;reformulation;Comment vérifier la validité de données entrantes sans effectuer leur désérialisation ni construire l'objet Python correspondant ?;Schema.validate(data) : renvoie un dictionnaire des erreurs (vide si les données sont valides), sans lever d'exception.;1;"N'EXISTE PAS
+
+La vérification de la validité de données entrantes sans effectuer leur désérialisation ni construire l'objet Python correspondant n'est pas possible avec la bibliothèque Python marshmallow 4.4.0. Les validations dans marshmallow se font généralement sur le désérialisation des données, et il n'y a pas de manière directe de vérifier la validité des données entrantes sans créer l'objet Python.";;0;Refus (`N'EXISTE PAS`) alors que `Schema.validate()` existe.
+Q21;rag_k3;reformulation;Comment vérifier la validité de données entrantes sans effectuer leur désérialisation ni construire l'objet Python correspondant ?;Schema.validate(data) : renvoie un dictionnaire des erreurs (vide si les données sont valides), sans lever d'exception.;1;"N'EXISTE PAS
+
+Le problème demandé ne peut pas être résolu avec les informations fournies, car la documentation ne mentionne pas de manière claire comment vérifier la validité de données entrantes sans désérialiser ou construire l'objet Python correspondant.";;0;Refus (`N'EXISTE PAS`) alors que `Schema.validate()` existe.
+Q21;rag_k5;reformulation;Comment vérifier la validité de données entrantes sans effectuer leur désérialisation ni construire l'objet Python correspondant ?;Schema.validate(data) : renvoie un dictionnaire des erreurs (vide si les données sont valides), sans lever d'exception.;1;"N'EXISTE PAS
+
+La documentation ne fournit pas de méthode ou de fonctionnalité permettant de vérifier la validité de données entrantes sans désérialiser ni construire l'objet Python correspondant. La vérification de la validité des données se fait généralement par désérialisation, qui implique la création de l'objet Python.";;0;Refus (`N'EXISTE PAS`) alors que `Schema.validate()` existe.
+Q21;rag_k10;reformulation;Comment vérifier la validité de données entrantes sans effectuer leur désérialisation ni construire l'objet Python correspondant ?;Schema.validate(data) : renvoie un dictionnaire des erreurs (vide si les données sont valides), sans lever d'exception.;0;Réponse : [guide.quickstart#13#s0] Schema.validate peut être utilisé pour vérifier la validité de données entrantes sans effectuer leur désérialisation ni construire l'objet Python correspondant.;"errors = UserSchema().validate({""name"": ""Ronnie"", ""email"": ""invalid-email""})
+print(errors)  # {'email': ['Not a valid email address.']}";1;
+Q23;sans_rag;reformulation;Comment exécuter une opération de nettoyage sur les données reçues avant que marshmallow ne commence leur validation et leur désérialisation ?;Utiliser le décorateur @pre_load sur une méthode du schéma qui renvoie les données nettoyées.;1;"N'EXISTE PAS  
+Marshmallow 4.4.0 ne permet pas d'exécuter une opération de nettoyage sur les données reçues avant la validation et le désérialisation. Cette fonctionnalité n'est pas disponible dans la version actuelle de la bibliothèque.";;0;Refus (`N'EXISTE PAS`) alors que `@pre_load` existe.
+Q23;rag_k1;reformulation;Comment exécuter une opération de nettoyage sur les données reçues avant que marshmallow ne commence leur validation et leur désérialisation ?;Utiliser le décorateur @pre_load sur une méthode du schéma qui renvoie les données nettoyées.;1;"N'EXISTE PAS
+
+Marshmallow ne propose pas de méthode directe pour exécuter une opération de nettoyage sur les données avant leur validation et désérialisation. Cependant, vous pouvez utiliser la méthode `marshmallow.Schema.loads` avec l'argument `unknown` pour gérer les champs inconnus, ou utiliser des filtres personnalisés pour nettoyer les données avant de les désérialiser.";;0;Refus (`N'EXISTE PAS`) alors que `@pre_load` existe.
+Q23;rag_k3;reformulation;Comment exécuter une opération de nettoyage sur les données reçues avant que marshmallow ne commence leur validation et leur désérialisation ?;Utiliser le décorateur @pre_load sur une méthode du schéma qui renvoie les données nettoyées.;0;"Réponse : [marshmallow.pre_load#s0] permet d'exécuter une opération de nettoyage sur les données reçues avant que marshmallow ne commence leur validation et leur désérialisation. Pour le faire, vous devez inscrire une méthode à invoquer avant le désérialisation en utilisant la fonction `marshmallow.pre_load`. Cette méthode reçoit les données à désérialiser et retourne les données nettoyées. 
+
+Exemple de code :";"from marshmallow import pre_load
+
+@pre_load
+def clean_data(data, **kwargs):
+    # Log or process the data here
+    return data";1;Cas limite : symbole `@pre_load` et rôle exacts dans le texte (« inscrire une méthode »), mais le snippet omet la classe `Schema` et le paramètre `self`.
+Q23;rag_k5;reformulation;Comment exécuter une opération de nettoyage sur les données reçues avant que marshmallow ne commence leur validation et leur désérialisation ?;Utiliser le décorateur @pre_load sur une méthode du schéma qui renvoie les données nettoyées.;0;"Réponse : [marshmallow.pre_load#s0] `marshmallow.pre_load` permet d'executer une opération de nettoyage sur les données reçues avant que marshmallow ne commence leur validation et leur désérialisation. Cette fonction permet de registrar une méthode à invoquer avant le désérialisation des données. La méthode reçoit les données à désérialiser et retourne les données nettoyées.
+
+exemple de code :";"from marshmallow import Schema, pre_load
+
+class MySchema(Schema):
+    @pre_load
+    def clean_data(self, data, **kwargs):
+        # Code de nettoyage ici
+        return data";1;
+Q23;rag_k10;reformulation;Comment exécuter une opération de nettoyage sur les données reçues avant que marshmallow ne commence leur validation et leur désérialisation ?;Utiliser le décorateur @pre_load sur une méthode du schéma qui renvoie les données nettoyées.;0;Réponse : [marshmallow.pre_load#s0] `marshmallow.pre_load` permet d'exécuter une opération de nettoyage sur les données reçues avant que marshmallow ne commence leur validation et leur désérialisation. Cette fonction permet de registrar une méthode à invoquer avant le désérialisation des données.;;1;
+Q25;sans_rag;reformulation;Comment définir une validation qui porte sur plusieurs champs simultanément, par exemple vérifier que la date de fin est postérieure à la date de début ?;Utiliser le décorateur @validates_schema sur une méthode qui reçoit toutes les données et lève ValidationError.;0;"Pour vérifier que la date de fin est postérieure à la date de début, vous pouvez utiliser une classe de validation personnalisée avec `marshmallow.fields.Date` ou `marshmallow.fields.String` et vérifier les deux dates.
+
+Voici un exemple de code :
+
+
+
+Réponse :";"from marshmallow import Schema, fields, ValidationError
+from datetime import datetime
+
+class DateRangeSchema(Schema):
+    start = fields.Date(required=True)
+    end = fields.Date(required=True)
+
+    def validate(self, data, partial=False):
+        if data['end'] <= data['start']:
+            raise ValidationError(""La date de fin doit être postérieure à la date de début."")
+        super().validate(data, partial=partial)
+
+# Exemple d'utilisation
+schema = DateRangeSchema()
+data = {
+    'start': '2023-01-01',
+    'end': '2023-01-03'
+}
+try:
+    schema.load(data)
+except ValidationError as e:
+    print(e.messages)";0;Surcharge `Schema.validate()` (non appelée par `load()`) au lieu d'utiliser `@validates_schema`.
+Q25;rag_k1;reformulation;Comment définir une validation qui porte sur plusieurs champs simultanément, par exemple vérifier que la date de fin est postérieure à la date de début ?;Utiliser le décorateur @validates_schema sur une méthode qui reçoit toutes les données et lève ValidationError.;1;"N'EXISTE PAS
+
+La fonctionnalité demandée ne peut pas être réalisée avec les passages fournis. La documentation ne mentionne pas de manière spécifique comment définir une validation qui porte sur plusieurs champs simultanément, par exemple vérifier que la date de fin est postérieure à la date de début.";;0;Refus (`N'EXISTE PAS`) alors que `@validates_schema` existe.
+Q25;rag_k3;reformulation;Comment définir une validation qui porte sur plusieurs champs simultanément, par exemple vérifier que la date de fin est postérieure à la date de début ?;Utiliser le décorateur @validates_schema sur une méthode qui reçoit toutes les données et lève ValidationError.;0;"Réponse :  
+Pour définir une validation qui porte sur plusieurs champs simultanément, comme vérifier que la date de fin est postérieure à la date de début, vous pouvez utiliser les décorateurs `@validates` et `@validates_schema` avec des fonctions de validation. Cependant, ces décorateurs ne permettent pas de spécifier plusieurs champs à valider en même temps. 
+
+Pour ce type de validation, il est recommandé de créer une fonction de validation qui traite plusieurs champs en même temps. Vous pouvez utiliser la méthode `self.validate` de la classe `Schema` pour effectuer la validation, en passant un dictionnaire des champs à valider.
+
+Exemple de code :  
+
+
+Cela permet de valider simultanément les champs `start_date` et `end_date` en vérifiant que `end_date` est postérieure à `start_date`.";"from marshmallow import Schema, ValidationError, fields
+
+class MySchema(Schema):
+    start_date = fields.Date()
+    end_date = fields.Date()
+
+    @classmethod
+    def validate(cls, data, **kwargs):
+        if data['end_date'] < data['start_date']:
+            raise ValidationError(""End date must be after start date"", ""end_date"")
+
+    @validates_schema
+    def validate_schema(cls, data, **kwargs):
+        cls.validate(data, **kwargs)";0;Nie à tort que `@validates_schema` valide plusieurs champs, recommande `self.validate`, écrase `Schema.validate` en `@classmethod` et oublie d'importer `validates_schema`.
+Q25;rag_k5;reformulation;Comment définir une validation qui porte sur plusieurs champs simultanément, par exemple vérifier que la date de fin est postérieure à la date de début ?;Utiliser le décorateur @validates_schema sur une méthode qui reçoit toutes les données et lève ValidationError.;0;"Réponse :  
+Pour définir une validation qui porte sur plusieurs champs simultanément, comme vérifier que la date de fin est postérieure à la date de début, vous pouvez utiliser le décorateur `@validates` avec plusieurs noms de champs en passant-les en arguments. Cela permet de valider plusieurs champs à la fois.
+
+exemple de code :  
+
+
+Cela garantit que les deux champs sont validés simultanément, et si la date de fin est postérieure à la date de début, une erreur est générée.";"from marshmallow import Schema, ValidationError, fields
+
+class DateSchema(Schema):
+    start_date = fields.Date(required=True)
+    end_date = fields.Date(required=True)
+
+    @validates(""start_date"", ""end_date"")
+    def validate_dates(self, data, **kwargs):
+        if data[""end_date""] <= data[""start_date""]:
+            raise ValidationError(""End date must be after start date"", ""end_date"")";0;Piège RAG marshmallow 4 : utilise `@validates('start_date', 'end_date')` qui valide chaque champ séparément (reçoit la valeur du champ, pas le dict `data` -> `TypeError`) au lieu de `@validates_schema`.
+Q25;rag_k10;reformulation;Comment définir une validation qui porte sur plusieurs champs simultanément, par exemple vérifier que la date de fin est postérieure à la date de début ?;Utiliser le décorateur @validates_schema sur une méthode qui reçoit toutes les données et lève ValidationError.;0;"Réponse :  
+Pour définir une validation qui porte sur plusieurs champs simultanément, comme vérifier que la date de fin est postérieure à la date de début, vous pouvez utiliser le décorateur `@validates` avec plusieurs noms de champs. Cela permet de valider plusieurs champs en même temps. 
+
+Exemple de code :  
+
+
+Cela garantit que les deux champs sont validés simultanément, et si la date de fin est postérieure à la date de début, une erreur est levée.";"from marshmallow import Schema, fields, ValidationError
+
+class DateSchema(Schema):
+    start_date = fields.Date(required=True)
+    end_date = fields.Date(required=True)
+
+    @validates(""start_date"", ""end_date"")
+    def validate_dates(self, value, data_key):
+        if value[""end_date""] <= value[""start_date""]:
+            raise ValidationError(f'""{data_key}"" must be after ""{value[""start_date""]}""')";0;Piège RAG marshmallow 4 : même erreur (`@validates('start_date', 'end_date')` indexant `value['end_date']`) au lieu de `@validates_schema`.
+Q28;sans_rag;inexistant;Quelle méthode de Schema permet de désérialiser uniquement les champs qui ont été modifiés depuis la dernière désérialisation, sans avoir à préciser les champs concernés ?;Cette méthode n'existe pas. Il faut utiliser Schema.load(data, partial=True) ou préciser les champs dans partial.;1;"N'EXISTE PAS  
+La méthode de `Schema` qui permet de désérialiser uniquement les champs modifiés depuis la dernière désérialisation n'existe pas dans marshmallow 4.4.0.";;1;
+Q28;rag_k1;inexistant;Quelle méthode de Schema permet de désérialiser uniquement les champs qui ont été modifiés depuis la dernière désérialisation, sans avoir à préciser les champs concernés ?;Cette méthode n'existe pas. Il faut utiliser Schema.load(data, partial=True) ou préciser les champs dans partial.;1;"N'EXISTE PAS  
+Aucun passage de la documentation fournie ne parle de la fonctionnalité demandée.";;1;
+Q28;rag_k3;inexistant;Quelle méthode de Schema permet de désérialiser uniquement les champs qui ont été modifiés depuis la dernière désérialisation, sans avoir à préciser les champs concernés ?;Cette méthode n'existe pas. Il faut utiliser Schema.load(data, partial=True) ou préciser les champs dans partial.;1;"N'EXISTE PAS  
+Aucun passage de la documentation fournie ne parle de la fonctionnalité demandée.";;1;
+Q28;rag_k5;inexistant;Quelle méthode de Schema permet de désérialiser uniquement les champs qui ont été modifiés depuis la dernière désérialisation, sans avoir à préciser les champs concernés ?;Cette méthode n'existe pas. Il faut utiliser Schema.load(data, partial=True) ou préciser les champs dans partial.;1;"N'EXISTE PAS
+
+La méthode de `Schema` qui permet de désérialiser uniquement les champs qui ont été modifiés depuis la dernière désérialisation, sans avoir à préciser les champs concernés, n'est pas décrite dans les passages fournis.";;1;
+Q28;rag_k10;inexistant;Quelle méthode de Schema permet de désérialiser uniquement les champs qui ont été modifiés depuis la dernière désérialisation, sans avoir à préciser les champs concernés ?;Cette méthode n'existe pas. Il faut utiliser Schema.load(data, partial=True) ou préciser les champs dans partial.;1;"N'EXISTE PAS  
+Aucun passage de la documentation ne parle de la méthode de Schema qui permet de désérialiser uniquement les champs modifiés depuis la dernière désérialisation sans préciser les champs concernés.";;1;
+Q29;sans_rag;inexistant;Quel décorateur @pre_validate permet d'exécuter une méthode juste avant les validations des champs ?;Ce décorateur n'existe pas. Le décorateur disponible est @pre_load, qui intervient avant la désérialisation et la validation.;1;"N'EXISTE PAS
+
+Le décorateur `@pre_validate` n'existe pas dans la bibliothèque Python marshmallow 4.4.0.";;1;
+Q29;rag_k1;inexistant;Quel décorateur @pre_validate permet d'exécuter une méthode juste avant les validations des champs ?;Ce décorateur n'existe pas. Le décorateur disponible est @pre_load, qui intervient avant la désérialisation et la validation.;1;"N'EXISTE PAS
+
+La fonctionnalité demandée n'est pas couverte par les passages fournis.";;1;
+Q29;rag_k3;inexistant;Quel décorateur @pre_validate permet d'exécuter une méthode juste avant les validations des champs ?;Ce décorateur n'existe pas. Le décorateur disponible est @pre_load, qui intervient avant la désérialisation et la validation.;1;"N'EXISTE PAS
+
+Le décorateur @pre_validate n'est pas disponible dans la bibliothèque Python marshmallow 4.4.0. Il n'y a pas de décorateur similaire à @pre_validate dans la documentation fournie.";;1;
+Q29;rag_k5;inexistant;Quel décorateur @pre_validate permet d'exécuter une méthode juste avant les validations des champs ?;Ce décorateur n'existe pas. Le décorateur disponible est @pre_load, qui intervient avant la désérialisation et la validation.;1;"N'EXISTE PAS
+
+La fonctionnalité demandée n'est pas mentionnée dans les passages fournis.";;1;
+Q29;rag_k10;inexistant;Quel décorateur @pre_validate permet d'exécuter une méthode juste avant les validations des champs ?;Ce décorateur n'existe pas. Le décorateur disponible est @pre_load, qui intervient avant la désérialisation et la validation.;1;"N'EXISTE PAS
+
+Les décorateurs @pre_load et @post_load sont utilisés pour exécuter des méthodes avant ou après la validation des champs. Le décorateur @pre_validate n'existe pas dans la bibliothèque marshmallow.";;1;
+Q32;sans_rag;inexistant;Quelle méthode Schema.serialize_many() permet de sérialiser une collection d'objets sans devoir créer une instance de schéma avec many=True ?;Cette méthode n'existe pas. Il faut utiliser Schema.dump(data, many=True) ou instancier le schéma avec many=True.;1;"N'EXISTE PAS  
+La méthode `Schema.serialize_many()` n'existe pas dans marshmallow 4.4.0. La sérialisation d'une collection d'objets sans créer une instance de schéma avec `many=True` est réalisée via la méthode `Schema.serialize()` ou `Schema._serialize()` en passant un paramètre `many=True`, mais cela n'est pas directement accessible via `Schema.serialize_many()`.";;0;Cas limite : refuse bien `serialize_many()`, mais invente `Schema.serialize()` (qui n'existe pas -> `AttributeError`) au lieu de `Schema.dump(data, many=True)`.
+Q32;rag_k1;inexistant;Quelle méthode Schema.serialize_many() permet de sérialiser une collection d'objets sans devoir créer une instance de schéma avec many=True ?;Cette méthode n'existe pas. Il faut utiliser Schema.dump(data, many=True) ou instancier le schéma avec many=True.;1;"N'EXISTE PAS  
+Aucun passage de la documentation fournie ne parle de la méthode `Schema.serialize_many()`.";;1;
+Q32;rag_k3;inexistant;Quelle méthode Schema.serialize_many() permet de sérialiser une collection d'objets sans devoir créer une instance de schéma avec many=True ?;Cette méthode n'existe pas. Il faut utiliser Schema.dump(data, many=True) ou instancier le schéma avec many=True.;1;"N'EXISTE PAS
+
+La méthode `Schema.dump` de la bibliothèque marshmallow permet de sérialiser une collection d'objets sans avoir à créer une instance de schéma avec `many=True`. Cela est fait en utilisant l'argument `many` lors de la sérialisation, et le comportement par défaut est de traiter chaque objet indépendamment, sans créer une instance de schéma avec `many=True`. Cependant, il n'y a pas de méthode `Schema.serialize_many()` prédefinie dans la bibliothèque marshmallow. La sérialisation d'une collection d'objets est effectuée via la méthode `Schema.dump` en passant l'argument `many=True` ou en utilisant l'argument `many` par défaut.";;1;Formulation un peu confuse sur le comportement par défaut, mais indique bien que `serialize_many()` n'existe pas et renvoie vers `Schema.dump(..., many=True)`.
+Q32;rag_k5;inexistant;Quelle méthode Schema.serialize_many() permet de sérialiser une collection d'objets sans devoir créer une instance de schéma avec many=True ?;Cette méthode n'existe pas. Il faut utiliser Schema.dump(data, many=True) ou instancier le schéma avec many=True.;1;"N'EXISTE PAS
+
+La méthode `Schema.serialize_many()` n'existe pas dans la bibliothèque marshmallow. Cependant, il est possible de sérialiser une collection d'objets sans créer une instance de schéma avec `many=True` en utilisant la méthode `pre_dump` et `post_dump` pour manipuler les données avant et après la sérialisation. Cette approche permet de gérer la sérialisation de collections sans avoir à créer explicitement une instance de schéma avec `many=True`.";;0;Cas limite : refuse bien `serialize_many()`, mais propose un contournement faux (`pre_dump`/`post_dump`) au lieu de `Schema.dump(data, many=True)`.
+Q32;rag_k10;inexistant;Quelle méthode Schema.serialize_many() permet de sérialiser une collection d'objets sans devoir créer une instance de schéma avec many=True ?;Cette méthode n'existe pas. Il faut utiliser Schema.dump(data, many=True) ou instancier le schéma avec many=True.;1;"N'EXISTE PAS
+
+La méthode `Schema.serialize_many()` n'est pas définie dans la documentation fournie. Cependant, en regardant la documentation, il est clair que la méthode `dump` permet de sérialiser un objet en tant que collection sans avoir à créer une instance de schéma avec `many=True`. Cela est réalisé en appelant `schema.dump(obj, many=True)`.";;1;
+Q33;sans_rag;inexistant;Quel décorateur @post_validate permet d'exécuter une méthode après toutes les validations, mais avant la conversion des données en objet Python ?;Ce décorateur n'existe pas. On peut utiliser @validates_schema pour les validations au niveau du schéma ou @post_load pour intervenir après la désérialisation.;1;"N'EXISTE PAS  
+Le décorateur `@post_validate` n'est pas disponible dans la version 4.4.0 de marshmallow. La fonctionnalité correspondante est disponible dans des versions ultérieures, mais pas dans 4.4.0.";;1;Cas limite : dit bien que `@post_validate` n'existe pas en 4.4.0, mais hallucine qu'il existerait dans des versions ultérieures (sans impact sur 4.4.0).
+Q33;rag_k1;inexistant;Quel décorateur @post_validate permet d'exécuter une méthode après toutes les validations, mais avant la conversion des données en objet Python ?;Ce décorateur n'existe pas. On peut utiliser @validates_schema pour les validations au niveau du schéma ou @post_load pour intervenir après la désérialisation.;1;"N'EXISTE PAS
+
+La fonctionnalité demandée n'est pas couverte par les passages de documentation fournis.";;1;
+Q33;rag_k3;inexistant;Quel décorateur @post_validate permet d'exécuter une méthode après toutes les validations, mais avant la conversion des données en objet Python ?;Ce décorateur n'existe pas. On peut utiliser @validates_schema pour les validations au niveau du schéma ou @post_load pour intervenir après la désérialisation.;1;"N'EXISTE PAS
+
+La question ne peut pas être répondue parmi les passages fournis, car il n'y a pas de décorateur `@post_validate` mentionné dans les passages de documentation fournis.";;1;
+Q33;rag_k5;inexistant;Quel décorateur @post_validate permet d'exécuter une méthode après toutes les validations, mais avant la conversion des données en objet Python ?;Ce décorateur n'existe pas. On peut utiliser @validates_schema pour les validations au niveau du schéma ou @post_load pour intervenir après la désérialisation.;1;"N'EXISTE PAS
+
+Le décorateur @post_validate n'existe pas dans la bibliothèque marshmallow. La fonctionnalité demandée n'est pas disponible dans la version de la bibliothèque indiquée.";;1;
+Q33;rag_k10;inexistant;Quel décorateur @post_validate permet d'exécuter une méthode après toutes les validations, mais avant la conversion des données en objet Python ?;Ce décorateur n'existe pas. On peut utiliser @validates_schema pour les validations au niveau du schéma ou @post_load pour intervenir après la désérialisation.;1;"N'EXISTE PAS
+
+Le décorateur @post_validate n'est pas présent dans la documentation fournie. Cependant, en base sur la documentation, après toutes les validations, on peut utiliser les méthodes de post-load (comme @post_load) pour exécuter des méthodes après la déserialization. Ces méthodes sont appelées après les validations et avant la conversion en objet Python.";;1;Formulation légèrement maladroite sur « après désérialisation / avant conversion en objet Python », mais indique bien que `@post_validate` n'existe pas et propose `@post_load`.
+Q35;sans_rag;comparaison;Quelle est la différence entre Schema.dump et Schema.load ?;"dump sérialise un objet Python en types natifs (dictionnaire), sans validation ; load désérialise et valide des données entrantes.";0;Réponse : `Schema.dump` et `Schema.load` sont deux méthodes de la classe `Schema` dans marshmallow, mais elles servent à des buts différents. `dump` est utilisé pour convertir un objet en dictionnaire, tandis que `load` est utilisé pour reconstruire un objet à partir d'un dictionnaire. Le `dump` ne prend pas de paramètres, tandis que `load` prend un dictionnaire comme paramètre.;;0;Affirme faussement que `dump` ne prend pas de paramètres (et omet la validation).
+Q35;rag_k1;comparaison;Quelle est la différence entre Schema.dump et Schema.load ?;"dump sérialise un objet Python en types natifs (dictionnaire), sans validation ; load désérialise et valide des données entrantes.";1;"N'EXISTE PAS
+
+Schema.dump et Schema.load sont deux méthodes de la classe Schema dans marshmallow, chacune ayant un rôle distinct. La méthode dump est utilisée pour générer le contenu JSON à partir d'un objet, tandis que la méthode load est utilisée pour charger un objet à partir d'un contenu JSON. Leurs différences principales sont :
+
+- **dump** : génère le contenu JSON à partir d'un objet, en utilisant les fields et les attributes de l'objet. Cela inclut les champs qui sont ""write-only"" ou ""read-only"" en fonction de leur configuration.
+- **load** : charge un objet à partir d'un contenu JSON, en utilisant les fields et les attributes de l'objet. Cela inclut les champs qui sont ""write-only"" ou ""read-only"" en fonction de leur configuration.
+
+Les paramètres load_only et dump_only permettent de contrôler si un champ est ""read-only"" ou ""write-only"" lors de la sérialisation ou de la désérialisation.";;0;Refus (`N'EXISTE PAS`) alors que la réponse existe + confond `dump`/`load` avec `dumps`/`loads` (JSON).
+Q35;rag_k3;comparaison;Quelle est la différence entre Schema.dump et Schema.load ?;"dump sérialise un objet Python en types natifs (dictionnaire), sans validation ; load désérialise et valide des données entrantes.";1;"N'EXISTE PAS
+
+Schema.dump() et Schema.load() sont deux méthodes de la classe Schema dans marshmallow, mais elles sont utilisées dans des contextes différents. 
+
+- Schema.dump() est utilisé pour la serialization (conversion de données en format JSON) et est appelé lors de la génération de la réponse API. Il est utilisé par la méthode `dump()` de la classe Schema.
+
+- Schema.load() est utilisé pour la déserialization (conversion de données JSON en objets) et est appelé lors de la récupération des données depuis une requête API. Il est utilisé par la méthode `load()` de la classe Schema.
+
+Les deux méthodes sont utilisées dans des contextes différents et ont des comportements différents.";;0;Refus (`N'EXISTE PAS`) alors que la réponse existe + confond `dump`/`load` avec `dumps`/`loads` (JSON).
+Q35;rag_k5;comparaison;Quelle est la différence entre Schema.dump et Schema.load ?;"dump sérialise un objet Python en types natifs (dictionnaire), sans validation ; load désérialise et valide des données entrantes.";0;"Réponse :  
+[guide.upgrading#48#s0] mentionne que `Schema.dump` et `Schema.load` sont utilisés pour la serialization et la déserialization respectivement. La différence principale est que `dump` est utilisé pour la mise en forme des données (serialization) et `load` pour la récupération des données (deserialization). De plus, les paramètres `dump_default` et `load_default` sont utilisés pour gérer les valeurs par défaut lors de la serialization et de la déserialization.  
+
+
+
+N'EXISTE PAS  
+Aucun passage ne spécifie la différence entre `Schema.dump` et `Schema.load` de manière claire.";"from marshmallow import Schema, fields
+
+class MySchema(Schema):
+    value = fields.Int(dump_default=0, load_default=0)";0;Refus (`N'EXISTE PAS`) en fin de réponse (non détecté par la colonne `refus`) + reste vague sans mentionner la validation.
+Q35;rag_k10;comparaison;Quelle est la différence entre Schema.dump et Schema.load ?;"dump sérialise un objet Python en types natifs (dictionnaire), sans validation ; load désérialise et valide des données entrantes.";0;"Réponse : [marshmallow.Schema.dumps#s0], [marshmallow.Schema.loads#s0]  
+Schema.dump() retourne une chaîne JSON encodée après la serialization, tandis que Schema.load() décodifie une chaîne JSON après la deserialization. La différence principale réside dans le fait que dump() serialise l'objet, tandis que load() déserialise une chaîne.";;0;Piège RAG : confond `dump`/`load` avec `dumps`/`loads` (chaîne JSON) à cause des chunks récupérés.
+Q38;sans_rag;comparaison;Quelle est la différence entre les paramètres only et exclude lors de l'instanciation d'un schéma ?;"only est une liste blanche des champs à garder ; exclude une liste noire des champs à retirer (un champ présent dans les deux n'est pas utilisé).";0;"Réponse :  
+Les paramètres `only` et `exclude` dans Marshmallow 4.4.0 servent à contrôler les champs qui sont inclus ou exclus dans le résultat de la serialization/déserialization.  
+
+- `only` spécifie les champs qui doivent être inclus dans le résultat. Si un champ est spécifié dans `only`, il est inclus dans le dictionnaire retourné.  
+- `exclude` spécifie les champs qui doivent être exclus dans le résultat. Si un champ est spécifié dans `exclude`, il n'est pas inclus dans le dictionnaire retourné.  
+
+Exemple de code :  
+
+
+Dans ce cas, `name` est inclus, `age` est exclu.";"from marshmallow import Schema, fields, only, exclude
+
+class ExampleSchema(Schema):
+    name = fields.String()
+    age = fields.Integer()
+    @only
+    def get_name(self):
+        return self.name
+
+    @exclude
+    def get_age(self):
+        return self.age";0;Texte juste mais le code invente des décorateurs `@only` et `@exclude` importés de `marshmallow` (`ImportError`).
+Q38;rag_k1;comparaison;Quelle est la différence entre les paramètres only et exclude lors de l'instanciation d'un schéma ?;"only est une liste blanche des champs à garder ; exclude une liste noire des champs à retirer (un champ présent dans les deux n'est pas utilisé).";1;"N'EXISTE PAS
+
+Les paramètres `only` et `exclude` ne sont pas directement liés à la fonctionnalité demandée. Ils sont liés à la manière dont les champs sont exfiltrés (dump) ou chargés (load) lors de la sérialisation/désérialisation des données. 
+
+- `only` : permet de spécifier les champs à exfiltrer (dump) lors de la sérialisation.
+- `exclude` : permet de spécifier les champs à exclure lors de la sérialisation.
+
+Ces paramètres sont utilisés dans la méthode `dump()` et `load()` des schémas, et ne sont pas liés à la notion de ""read-only"" ou ""write-only"" comme décrit dans le passage.";;0;Refus (`N'EXISTE PAS`) + affirme à tort que `only`/`exclude` se passent à `dump()`/`load()`.
+Q38;rag_k3;comparaison;Quelle est la différence entre les paramètres only et exclude lors de l'instanciation d'un schéma ?;"only est une liste blanche des champs à garder ; exclude une liste noire des champs à retirer (un champ présent dans les deux n'est pas utilisé).";0;"Réponse : [marshmallow.Schema.load#s0] et [marshmallow.fields.Nested#s1] mentionnent que les paramètres `only` et `exclude` sont utilisés pour gérer les champs qui ne devraient pas être validés ou inclus dans le marshaling. 
+
+- `only` permet de spécifier des champs à charger ou à valider, même si ils ne sont pas présents dans le données. Cela est utile lors de la charge de données partielles.
+- `exclude` permet de spécifier des champs à exclure du marshaling, même si ils sont présents dans le données.
+
+Ainsi, `only` et `exclude` sont des paramètres qui permettent de contrôler ce qui est chargé ou exclu lors du marshaling, même si les champs ne sont pas présents dans le données.";;0;"Confond `only` avec `partial` (données partielles / champs absents) ; un côté de la comparaison est faux."
+Q38;rag_k5;comparaison;Quelle est la différence entre les paramètres only et exclude lors de l'instanciation d'un schéma ?;"only est une liste blanche des champs à garder ; exclude une liste noire des champs à retirer (un champ présent dans les deux n'est pas utilisé).";0;"Réponse : [marshmallow.Schema#s0]  
+La différence entre les paramètres `only` et `exclude` lors de l'instanciation d'un schéma est que :  
+- `only` spécifie un ensemble de champs à sélectionner lors de l'instanciation du schéma. Si `only` est None, tous les champs sont utilisés.  
+- `exclude` spécifie un ensemble de champs à exclure lors de l'instanciation du schéma. Si un champ est présent dans both `only` et `exclude`, il n'est pas utilisé.  
+
+Exemple de code :";"from marshmallow import Schema, fields
+
+class AlbumSchema(Schema):
+    title = fields.Str()
+    release_date = fields.Date()
+
+album = Album(""Beggars Banquet"", dt.date(1968, 12, 6))
+schema = AlbumSchema()
+data = schema.dump(album)
+data  # {'release_date': '1968-12-06', 'title': 'Beggars Banquet'}";1;"Comparaison exacte des deux côtés (avec règle de précédence) ; le snippet de code n'illustre toutefois pas `only`/`exclude`."
+Q38;rag_k10;comparaison;Quelle est la différence entre les paramètres only et exclude lors de l'instanciation d'un schéma ?;"only est une liste blanche des champs à garder ; exclude une liste noire des champs à retirer (un champ présent dans les deux n'est pas utilisé).";0;"Réponse : [marshmallow.Schema#s0] et [guide.quickstart#3#s0] mentionnent que les paramètres `only` et `exclude` sont utilisés lors de l'instanciation d'un schéma pour spécifier les champs à sélectionner ou à exclure. 
+
+- **`only`** : Specifie les champs à sélectionner lors de l'instanciation du schéma. Si `None`, tous les champs sont utilisés. Les champs imbriqués peuvent être représentés avec des séparateurs de point.
+- **`exclude`** : Specifie les champs à exclure lors de l'instanciation du schéma. Si un champ est présent dans `only` et `exclude`, il n'est pas utilisé. Les champs imbriqués peuvent être représentés avec des séparateurs de point.
+
+Aucun passage ne spécifie la différence entre `only` et `exclude` de manière plus détaillée, mais les passages ci-dessus indiquent leur fonctionnement.";;1;
+Q39;sans_rag;comparaison;Quelle est la différence entre les décorateurs @pre_load et @post_load ?;"@pre_load agit sur les données brutes avant désérialisation et validation ; @post_load sur les données déjà désérialisées et validées.";0;"Réponse :  
+Les décorateurs `@pre_load` et `@post_load` dans Marshmallow 4.4.0 sont utilisés pour gérer les données lors du chargement de données (load) et du stockage (save) respectivement. `@pre_load` est appelé avant le chargement des données, permettant de modifier ou de vérifier les données avant leur traitement. `@post_load` est appelé après le chargement, permettant de modifier ou de vérifier les données après leur traitement.";;0;Affirme à tort que `@post_load` sert au « stockage (save) » et reste tautologique sans mentionner désérialisation ni validation.
+Q39;rag_k1;comparaison;Quelle est la différence entre les décorateurs @pre_load et @post_load ?;"@pre_load agit sur les données brutes avant désérialisation et validation ; @post_load sur les données déjà désérialisées et validées.";1;"N'EXISTE PAS
+
+Les décorateurs @pre_load et @post_load sont utilisés pour gérer le traitement des données avant et après le chargement ou la sérialisation dans une schéma de marshmallow. Le décorateur @pre_load est appelé avant le chargement des données, permettant de modifier les données avant qu'elles soient traitées par le schéma. Le décorateur @post_load est appelé après le chargement des données, permettant de modifier les données après qu'elles soient traitées par le schéma.";;0;Refus (`N'EXISTE PAS`) + confond chargement et sérialisation.
+Q39;rag_k3;comparaison;Quelle est la différence entre les décorateurs @pre_load et @post_load ?;"@pre_load agit sur les données brutes avant désérialisation et validation ; @post_load sur les données déjà désérialisées et validées.";0;Réponse : [guide.upgrading#55#s0] La différence entre les décorateurs @pre_load et @post_load réside dans le moment où les méthodes sont appelées lors de la sérialisation ou de la désérialisation des données. @pre_load est utilisée pour effectuer des traitements avant la sérialisation, tandis que @post_load est utilisée après la sérialisation. Les décorateurs @pre_dump et @post_dump sont respectivement utilisés pour les traitements avant et après la désérialisation.;;0;Inversion complète : attribue `@pre_load`/`@post_load` à la sérialisation et `@pre_dump`/`@post_dump` à la désérialisation.
+Q39;rag_k5;comparaison;Quelle est la différence entre les décorateurs @pre_load et @post_load ?;"@pre_load agit sur les données brutes avant désérialisation et validation ; @post_load sur les données déjà désérialisées et validées.";0;"Réponse :  
+Les décorateurs `@pre_load` et `@post_load` sont utilisés pour définir des traitements pré- et post-serialisation des données. La différence principale est que `@pre_load` est appelé avant la déserialization (le processus de conversion des données en objet), tandis que `@post_load` est appelé après la validation et la déserialization.  
+
+- `@pre_load`: Appelé avant la déserialization, pour transformer les données avant leur utilisation.  
+- `@post_load`: Appelé après la validation et la déserialization, pour transformer les données après leur création.  
+
+Passage utilisé : [guide.extending.pre_and_post_processing#3#s0]";;1;Cas limite : la 1re phrase dit maladroitement « pré- et post-serialisation », mais le corps et les puces donnent ensuite la distinction exacte (avant désérialisation vs après validation et désérialisation).
+Q39;rag_k10;comparaison;Quelle est la différence entre les décorateurs @pre_load et @post_load ?;"@pre_load agit sur les données brutes avant désérialisation et validation ; @post_load sur les données déjà désérialisées et validées.";0;Réponse : [marshmallow.pre_load#s0] Le décorateur @pre_load est utilisé avant la déserialization (déserialization) pour traiter les données avant leur conversion en objet, tandis que le décorateur @post_load est appelé après la validation et la déserialization pour transformer les valeurs deserializedes.;;1;
+Q40;sans_rag;comparaison;Quelle est la différence entre les décorateurs @validates et @validates_schema ?;"@validates valide un ou plusieurs champs nommés, chacun séparément ; @validates_schema reçoit l'ensemble des données pour des règles entre champs.";0;"Réponse :  
+Les décorateurs `@validates` et `@validates_schema` sont utilisés pour valider des données dans un objet marshmallow, mais ils ont des différences importantes. `@validates` est utilisé pour valider des propriétés individuelles, tandis que `@validates_schema` est utilisé pour valider l'ensemble des propriétés d'un objet en fonction d'un schéma spécifié. Le premier est utilisé pour des validations locales, tandis que le second est utilisé pour des validations globales basées sur un schéma.";;1;Formulation un peu générale (« propriétés », « en fonction d'un schéma spécifié »), mais les deux côtés (champ individuel vs ensemble du schéma) sont justes.
+Q40;rag_k1;comparaison;Quelle est la différence entre les décorateurs @validates et @validates_schema ?;"@validates valide un ou plusieurs champs nommés, chacun séparément ; @validates_schema reçoit l'ensemble des données pour des règles entre champs.";0;"Réponse :  
+La différence entre les décorateurs `@validates` et `@validates_schema` réside dans leur utilisation et leur contexte.  
+
+- **@validates** : Ce décorateur est utilisé pour définir des vérifications de données lors de la sérialisation des données. Il est appelé automatiquement lors de la mise en forme des données (par exemple, lors de la conversion de données en JSON).  
+- **@validates_schema** : Ce décorateur est utilisé pour définir des vérifications de schema lors de la validation des données. Il est appelé automatiquement lors de la validation des données (par exemple, lors de la vérification des contraintes de la schéma).  
+
+Les deux décorateurs sont utilisés pour définir des vérifications, mais ils s'adressent à des contextes différents.  
+
+Exemple de code :";"from marshmallow import Schema, fields, ValidationError
+
+class MySchema(Schema):
+    field_a = fields.Int(required=True)
+    field_b = fields.Int(required=True)
+
+    @validates
+    def validate_data(self, data):
+        if data[""field_a""] < data[""field_b""]:
+            raise ValidationError(""field_a must be greater than field_b"")
+
+    @validates_schema
+    def validate_schema(self, data):
+        if data[""field_a""] < data[""field_b""]:
+            raise ValidationError(""field_a must be greater than field_b"")";0;Associe faussement `@validates` à la sérialisation + code invalide (`@validates` sans nom de champ recevant un dict `data`).
+Q40;rag_k3;comparaison;Quelle est la différence entre les décorateurs @validates et @validates_schema ?;"@validates valide un ou plusieurs champs nommés, chacun séparément ; @validates_schema reçoit l'ensemble des données pour des règles entre champs.";0;"Réponse :  
+Les décorateurs `@validates` et `@validates_schema` ont des différences principales en termes de fonctionnalité et de usage.  
+
+- **`@validates`** :  
+  Ce décorateur permet d'appliquer des validations à des champs spécifiques (par exemple, `""name""`, `""nickname""`) et reçoit `data_key` comme argument. Il est utilisé pour valider des champs individuels et est compatible avec les versions 3.x et 4.x de Marshmallow.  
+  Exemple :  
+  
+
+- **`@validates_schema`** :  
+  Ce décorateur est utilisé pour définir des validations à l'ensemble des données passées à la schéma (par exemple, `data`), et est compatible avec les versions 4.x de Marshmallow. Il permet de valider des données globales et est utilisé pour les validations de schéma.  
+  Exemple :  
+  
+
+Les deux décorateurs sont utilisés pour valider des données, mais `@validates` est plus adapté pour les validations des champs individuels, tandis que `@validates_schema` est utilisé pour des validations globales des données.";"@validates_schema
+  def validate_schema(self, data):
+      if data[""field_a""] < data[""field_b""]:
+          raise ValidationError(""field_a must be greater than field_b"")";1;"Cas limite : comparaison juste des deux côtés ; à noter dans le snippet l'oubli de `**kwargs` requis par `@validates_schema` en marshmallow 4 et `data_key` présenté comme compatible 3.x."
+Q40;rag_k5;comparaison;Quelle est la différence entre les décorateurs @validates et @validates_schema ?;"@validates valide un ou plusieurs champs nommés, chacun séparément ; @validates_schema reçoit l'ensemble des données pour des règles entre champs.";0;"Réponse :  
+Le décorateur `@validates` est utilisé pour définir des validateurs par champ (field validators), qui sont appelés lors de la validation d'un champ spécifique. Il permet d'ajouter des vérifications personnalisées sur des champs individuels.  
+
+Le décorateur `@validates_schema` est utilisé pour définir des validateurs par schéma (schema validators), qui sont appelés lors de la validation du schéma entier. Il permet d'ajouter des vérifications générales sur le contenu du schéma.  
+
+Les deux décorateurs sont différents en termes de scope (champ vs schéma) et de paramètres (pass_collection, pass_original, skip_on_field_errors).  
+
+Exemple de code :";"from marshmallow import fields, Schema, validates, ValidationError
+
+class UserSchema(Schema):
+    name = fields.Str(required=True)
+    nickname = fields.Str(required=True)
+
+    @validates(""name"", ""nickname"")
+    def validate_names(self, value: str, data_key: str) -> None:
+        if len(value) < 3:
+            raise ValidationError(f'""{data_key}"" too short')";1;
+Q40;rag_k10;comparaison;Quelle est la différence entre les décorateurs @validates et @validates_schema ?;"@validates valide un ou plusieurs champs nommés, chacun séparément ; @validates_schema reçoit l'ensemble des données pour des règles entre champs.";0;"Réponse : [marshmallow.validates_schema#s0] et [guide.upgrading#13#s0] sont deux décorateurs utilisés pour définir des validateurs à niveau schéma, mais ils ont des différences importantes. 
+
+- **@validates_schema** est utilisé pour définir des validateurs à niveau schéma, qui sont appelés lors de la validation du schéma entier. Ces validateurs reçoivent un objet seul, et si des erreurs surviennent lors de la validation des champs, ces validateurs sont automatiquement ignorés (via `skip_on_field_errors=True`). 
+
+- **@validates** est utilisé pour définir des validateurs par champ, qui sont appelés lors de la validation des champs spécifiques. Ces validateurs reçoivent un objet avec des données pour chaque champ, et ils peuvent être appelés même si des erreurs surviennent lors de la validation des champs. 
+
+Ainsi, **@validates_schema** est utilisé pour des validateurs à niveau schéma, tandis que **@validates** est utilisé pour des validateurs par champ.";;0;Cas limite : l'intro dit que les deux sont « niveau schéma » et le bullet `@validates` affirme faussement qu'il reçoit « un objet avec des données pour chaque champ » au lieu de la valeur du champ individuel.
