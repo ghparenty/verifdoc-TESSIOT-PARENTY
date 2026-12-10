@@ -1,4 +1,3 @@
-# À copier sous le nom .gitignore à la racine de votre dépôt
 __pycache__/
 *.pyc
 .venv/
