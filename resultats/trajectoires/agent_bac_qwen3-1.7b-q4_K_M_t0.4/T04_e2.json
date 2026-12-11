@@ -1,0 +1,35 @@
+{
+ "tid": "T04",
+ "config": "agent_bac_qwen3-1.7b-q4_K_M_t0.4",
+ "essai": 2,
+ "code": "from marshmallow import Schema, fields, validate\n\ndef creer_profil(data):\n    schema = Schema(\n        fields={\n            'nom': fields.String(required=True),\n            'pays': fields.String(validate=validate.Length(min=0, max=100)),\n            'activité': fields.Boolean(validate=validate.Length(min=0, max=100))\n        },\n        validate=validate.Length(min=0, max=100)\n    )\n    return schema.load(data)",
+ "reussi": false,
+ "etapes": 1,
+ "latence_s": 1.735,
+ "bloque": false,
+ "modele": "qwen3:1.7b-q4_K_M",
+ "temperature": 0.4,
+ "arret": "reponse_finale",
+ "relances": 0,
+ "tokens_generes": 106,
+ "tokens_prompt": 701,
+ "appels_outils": [],
+ "erreur": "Traceback (most recent call last):\n  File \"/var/folders/47/ylwtnmhd6hv27g6ppmffx87h0000gn/T/tmp6gk87xmh/essai.py\", line 16, in <module>\n    assert creer_profil({\"nom\": \"Alice\"}) == {\"nom\": \"Alice\", \"pays\": \"France\", \"actif\": True}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/folders/47/ylwtnmhd6hv27g6ppmffx87h0000gn/T/tmp6gk87xmh/essai.py\", line 4, in creer_profil\n    schema = Schema(\n             ^^^^^^^\nTypeError: Schema.__init__() got an unexpected keyword argument 'fields'\n",
+ "graine": 2004,
+ "max_etapes": 8,
+ "appels": [],
+ "messages": [
+  {
+   "role": "system",
+   "content": "Tu es un développeur Python expert de la bibliothèque marshmallow 4.4.0 (attention : pas la 3.x). Tu disposes d'outils : rechercher (documentation), signature et lister_membres (la vérité de la bibliothèque installée) et executer_python (pour tester). Méthode : vérifie avec signature ou lister_membres chaque classe, paramètre ou fonction dont tu n'es pas sûr AVANT de l'utiliser ; écris le code ; teste-le avec executer_python sur quelques assert ; corrige si besoin. Quand ton code marche, réponds SANS appeler d'outil, avec le code final complet (imports compris) dans un seul bloc ```python```, sans exemple d'utilisation."
+  },
+  {
+   "role": "user",
+   "content": "Écrire une fonction creer_profil(data) qui désérialise un dictionnaire contenant :\n- nom : chaîne obligatoire ;\n- pays : chaîne facultative, valant \"France\" si elle est absente ;\n- actif : booléen facultatif, valant True s'il est absent.\nLa fonction retourne le dictionnaire désérialisé avec les valeurs par défaut appliquées."
+  },
+  {
+   "role": "assistant",
+   "content": "```python\nfrom marshmallow import Schema, fields, validate\n\ndef creer_profil(data):\n    schema = Schema(\n        fields={\n            'nom': fields.String(required=True),\n            'pays': fields.String(validate=validate.Length(min=0, max=100)),\n            'activité': fields.Boolean(validate=validate.Length(min=0, max=100))\n        },\n        validate=validate.Length(min=0, max=100)\n    )\n    return schema.load(data)\n```"
+  }
+ ]
+}
