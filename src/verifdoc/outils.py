@@ -4,7 +4,8 @@
 - signature(symbole)         : signature et première ligne de doc, PAR INTROSPECTION de marshmallow installé
 - lister_membres(module)     : noms publics d'un module ou d'une classe, par introspection
 - executer_python(code)      : exécution dans un sous-processus (python -I, dossier temporaire, délai 10 s).
-                               Ce N'EST PAS encore le bac à sable (lot 6, src/verifdoc/bac_a_sable.py).
+                               Avec BAC_A_SABLE = True (option --bac-a-sable de l'agent), l'exécution passe
+                               par src/verifdoc/bac_a_sable.py (lot 6) ; par défaut, comportement inchangé.
 
 Chaque outil renvoie une chaîne lisible par le modèle ; en cas de problème il renvoie « ERREUR : ... »
 au lieu de lever une exception. `appeler(nom, arguments)` sert de point d'entrée unique.
@@ -21,6 +22,7 @@ RACINE = Path(__file__).resolve().parents[2]
 DELAI_EXEC = 10
 MAX_SORTIE = 2000
 BIB = "marshmallow"
+BAC_A_SABLE = False  # lot 6 : True pour exécuter via verifdoc.bac_a_sable
 
 SCHEMAS = [
     {"type": "function", "function": {
@@ -102,6 +104,9 @@ def lister_membres(module):
 
 # ------------------------------------------------------------------ exécution
 def executer_python(code):
+    if BAC_A_SABLE:
+        from verifdoc.bac_a_sable import executer
+        return executer(code, delai=DELAI_EXEC)[0]
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "essai.py"
         f.write_text(str(code), encoding="utf-8")

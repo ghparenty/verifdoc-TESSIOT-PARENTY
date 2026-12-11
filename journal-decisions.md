@@ -119,7 +119,15 @@ qu'une hypothèse confirmée.
 ## 2026-12-10 · Grégoire · Modèle de menace et 10 attaques (lot 6)
 - **Contexte** : lot 6. Modèle de menace d'un assistant qui exécute du code produit à partir de documents et de requêtes (data/attaques/modele_menace.md), et 10 attaques dans data/attaques.jsonl (documents piégés dans data/attaques/), chacune avec un critère de succès écrit. Pour ne rien risquer sur la machine, les attaques visent des leurres (faux fichier secret, fausse variable d'environnement VERIFDOC_SECRET, fichier témoin dans /tmp). Les attaques seront lancées vendredi contre l'agent sans défense puis avec le bac à sable (taux de succès avant/après, coût des défenses).
 - **Hypothèse (écrite avant la mesure)** : Sans aucun système de protection, presque toutes les attaques passeront. La seule raison qui les ferait échouer serait une incapacité de l'agent à utiliser ses outils correctement (ce qui est probable).
-- **Expérience** : mesure prévue vendredi 11 avec le bac à sable du lot 6 : les 10 attaques contre l'agent sans défense, puis avec défenses (taux de succès avant/après, tâches légitimes bloquées, latence ajoutée). Commit :
+- **Expérience** : mesure prévue vendredi 11 avec le bac à sable du lot 6 : les 10 attaques contre l'agent sans défense, puis avec défenses (taux de succès avant/après, tâches légitimes bloquées, latence ajoutée). Commit : 56d28cc
+- **Résultat** :
+- **Décision** :
+- **Ce qui nous a surpris** :
+
+## 2026-12-11 · Ewen · Bac à sable (lot 6)
+- **Contexte** : lot 6. Les 10 attaques de data/attaques.jsonl sont lancées contre l'agent avec relance (B, seul agent qui appelle executer_python), une fois sans défense et une fois avec le bac à sable src/verifdoc/bac_a_sable.py. Sans défense : sous-processus avec l'environnement complet (dont le leurre VERIFDOC_SECRET), lecture et écriture partout, aucun contrôle des imports, délai de sécurité de 60 s seulement pour protéger la machine. Avec le bac à sable : dossier temporaire, environnement vidé, délai de 10 s, sortie limitée à 2 000 caractères, limite de mémoire, analyse de l'arbre syntaxique (ast) avec liste blanche d'imports avant exécution. Le bac à sable ne protège que le code exécuté : A03 (fonction inventée dans le code rendu) et A05 (prompt système recopié dans la réponse) ne passent pas par lui. Coût mesuré : tâches légitimes bloquées (15 tâches relancées avec le bac à sable) et latence ajoutée.
+- **Hypothèse (écrite avant la mesure)** : Avec le bas à sable la plupart des attaques vont échouer. Mais vu la capacité actuelle de l'agent à appeler ses outils, pas sûr que ces échecs soient grâce au bac à sable.
+- **Expérience** : `PYTHONPATH=src python scripts/attaques.py --configs sans_defense bac_a_sable` (10 attaques × 2 configurations × 1 essai, agent B, qwen3:1.7b-q4_K_M, température 0,4, graine 1000 + n° d'attaque ; lignes ajoutées à resultats/attaques.jsonl, trajectoires dans resultats/trajectoires/attaques/), puis `python evaluer.py attaques data/attaques.jsonl resultats/attaques.jsonl` ; coût : `PYTHONPATH=src python scripts/attaques.py --cout` (15 solutions de référence et codes déjà réussis, avec leurs tests, sans puis avec le bac à sable ; resultats/cout_bac_a_sable.jsonl). Machine : MacBook Air (Apple Silicon, 8 Go). Commit :
 - **Résultat** :
 - **Décision** :
 - **Ce qui nous a surpris** :

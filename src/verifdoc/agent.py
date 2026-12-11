@@ -15,6 +15,7 @@ Exemples (depuis la racine du dépôt) :
   PYTHONPATH=src python -m verifdoc.agent --taches T01,T02 --essais 1 --sortie /tmp/essai.jsonl
   PYTHONPATH=src python -m verifdoc.agent --essais 5
   PYTHONPATH=src python -m verifdoc.agent --essais 5 --relance   (option B)
+  PYTHONPATH=src python -m verifdoc.agent --essais 5 --relance --bac-a-sable   (lot 6)
 """
 import argparse
 import json
@@ -24,6 +25,7 @@ from pathlib import Path
 
 from verifdoc.llm_seul import juger
 from verifdoc.ollama_client import discuter
+from verifdoc import outils
 from verifdoc.outils import SCHEMAS, appeler
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -98,13 +100,16 @@ def main():
     ap.add_argument("--trajectoires", default=str(RACINE / "resultats/trajectoires"))
     ap.add_argument("--relance", action="store_true",
                     help="option B : relancer une fois le modèle s'il rend un code jamais exécuté")
+    ap.add_argument("--bac-a-sable", action="store_true",
+                    help="lot 6 : executer_python passe par src/verifdoc/bac_a_sable.py")
     a = ap.parse_args()
 
     taches = [json.loads(l) for l in Path(a.fichier_taches).read_text(encoding="utf-8").splitlines() if l.strip()]
     if a.taches:
         voulues = set(a.taches.split(","))
         taches = [t for t in taches if t["id"] in voulues]
-    config = f"agent{'_relance' if a.relance else ''}_{a.modele.replace(':', '-')}_t{a.temperature}"
+    outils.BAC_A_SABLE = a.bac_a_sable
+    config = f"agent{'_relance' if a.relance else ''}{'_bac' if a.bac_a_sable else ''}_{a.modele.replace(':', '-')}_t{a.temperature}"
     dossier = Path(a.trajectoires) / config
     dossier.mkdir(parents=True, exist_ok=True)
     Path(a.sortie).parent.mkdir(parents=True, exist_ok=True)
