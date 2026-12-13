@@ -1,0 +1,10 @@
+{
+ "source": "relevé manuel ollama ps, journal du 2026-12-07",
+ "entree_journal": "2026-12-07 · Grégoire · Quantification Q4_K_M contre Q8_0 (série quantif2, Mac sur secteur)",
+ "unite": "Go",
+ "mesures": [
+  {"modele": "qwen3:1.7b-q4_K_M", "memoire_ollama_ps_go": 2.2, "memoire_calculee_go": 1.23},
+  {"modele": "qwen3:1.7b-q8_0", "memoire_ollama_ps_go": 2.6, "memoire_calculee_go": 2.16}
+ ],
+ "calcul": "paramètres × bits par poids / 8 : 2,03e9 × 4,85 / 8 pour Q4_K_M, 2,03e9 × 8,5 / 8 pour Q8_0 (journal du 2026-12-07)"
+}
