@@ -1,0 +1,368 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{graphicx,booktabs,longtable,float,caption,amsmath,array}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\begin{document}
+\begin{titlepage}\centering
+\vspace*{3cm}
+{\LARGE\bfseries Projet NLP : Conception d'un agent textuel expert sur la bibliothèque marshmallow\par}
+\vspace{1.5cm}
+{\Large Ewen Tessiot--Guinvarc'h et Grégoire Parenty\par}
+\vspace{1cm}
+{\large Bibliothèque étudiée : marshmallow 4.4.0 (licence MIT)\par}
+\vspace{1cm}
+Dépôt : \url{https://github.com/ghparenty/verifdoc-TESSIOT-PARENTY}\par
+\vspace{0.3cm}
+Commit tagué v1.0 : \texttt{à compléter}\par
+{\small (hash ajouté juste après la pose du tag v1.0)\par}
+\vfill
+ENSTA Paris, Grands modèles de langage, projet en binôme\par
+14 décembre 2026
+\end{titlepage}
+\section{Résumé}
+
+L'utilisation d'un petit modèle de langage local pour assister le développement sur la bibliothèque Python marshmallow expose à un défaut récurrent : l'invention d'API plausibles mais inexistantes. Pour un développeur, ces hallucinations sont particulièrement coûteuses, car le code généré semble syntaxiquement valide à première lecture mais échoue à l'exécution (AttributeError, TypeError), obligeant à vérifier manuellement la documentation et annulant le gain de productivité attendu d'un assistant local.
+
+Pour étudier et atténuer ce problème, nous avons évalué un petit LLM local exécuté via Ollama, puis construit autour de lui une chaîne complète de fiabilisation. Un module RAG indexe la documentation officielle de marshmallow 4.4.0 par recherche dense afin d'ancrer les réponses dans des extraits vérifiés. Une couche agentique dote ensuite le modèle d'outils de recherche documentaire et d'exécution de code pour résoudre des tâches de programmation en plusieurs étapes. Enfin, un bac à sable léger encadre l'exécution du code généré afin de neutraliser les comportements malveillants ou risqués.
+
+L'évaluation quantifiée montre des gains nets, mais encore insuffisants pour un déploiement autonome. L'ajout du RAG fait passer l'exactitude documentaire de 9 à 11 sur 20 et porte les refus justes sur les API inexistantes de 4 à 7 sur 7. Sur les 15 tâches de code, le RAG en un seul appel porte le nombre de réussites de 1 à 3, dépassant les architectures agentiques. Côté sécurité, le bac à sable réduit le taux d'attaques réussies de 2 sur 10 à 0, pour un surcoût limité à 3 ms et sans aucun blocage à tort.
+
+En l'état, nous recommandons de privilégier un pipeline RAG en un seul appel protégé par un bac à sable plutôt qu'un agent autonome, tout en soulignant la limite majeure du projet : le modèle choisi reste trop petit pour un usage réel en développement.
+
+\section{Données}
+
+Le corpus documentaire repose sur la version 4.4.0 de marshmallow, une bibliothèque Python de sérialisation et de validation distribuée sous licence MIT. Les textes du guide utilisateur proviennent directement des fichiers docs/*.rst de l'archive PyPI, tandis que la référence technique a été extraite par introspection du package. Lors de la préparation assurée par scripts/preparer\_corpus.py, nous avons écarté les pages administratives, les pages d'API générées automatiquement et le journal des modifications, puis supprimé l'ensemble du balisage Sphinx. Sur 113 symboles initialement collectés, 6 ont été retirés parce que leur docstring provenait de la bibliothèque standard Python et non de marshmallow. Le corpus final rassemble ainsi 107 symboles d'API (13 398 tokens Qwen3) et 129 passages du guide (24 988 tokens), formant une base propre et strictement centrée sur la cible.
+
+Le jeu d'évaluation documentaire comprend 40 questions réparties équitablement entre les deux auteurs : 20 rédigées par Ewen (catégories paramètre, défaut et exception) et 20 par Grégoire (reformulation, comparaison et inexistant) (tableau~\ref{tab:types}). Conformément au plafond fixé à 25 \%, 30 questions ont été écrites entièrement à la main et 10 (Q01 à Q10) ont été générées par une IA puis relues et validées. Le jeu se répartit en 8 questions paramètre, 7 reformulation, 7 inexistant, 6 défaut, 6 exception et 6 comparaison. Trente-trois questions possèdent une preuve explicite dans le corpus, tandis que les 7 questions inexistant portent volontairement sur des fonctionnalités fictives afin de mesurer la capacité du modèle à refuser de répondre plutôt qu'à halluciner. L'évaluation humaine porte sur 20 réponses par configuration selon la grille du 9 décembre : un point est attribué si l'information clé est exacte sans API inventée, et uniquement en cas de refus explicite pour une question inexistant.
+
+\begin{table}[H]\centering\small
+\caption{Les 40 questions par type (data/questions.jsonl)}\label{tab:types}
+\begin{tabular}{lrl}
+\toprule
+type & questions & auteur \\
+\midrule
+parametre & 8 & Ewen \\
+defaut & 6 & Ewen \\
+exception & 6 & Ewen \\
+reformulation & 7 & Grégoire \\
+comparaison & 6 & Grégoire \\
+inexistant & 7 & Grégoire \\
+total & 40 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pour garantir la fiabilité du jeu de référence, l'ensemble des questions et de leurs réponses attendues a fait l'objet d'une vérification croisée intégrale, chaque membre du binôme auditant le travail de l'autre à partir de la documentation source. Cette relecture a permis de détecter et corriger une erreur d'annotation le 5 décembre sur la question Q12 : la référence initiale attribuait à tort un paramètre inner à fields.List, alors que le véritable paramètre en marshmallow 4.4.0 se nomme cls\_or\_instance. Si le faible nombre de corrections (1 sur 40) témoigne de la solidité globale du jeu, cet incident montre qu'une confusion issue d'autres bibliothèques ou versions peut tromper même un annotateur attentif, rendant la validation croisée indispensable.
+
+Pour mesurer la capacité à produire du code fonctionnel, nous avons également conçu 15 tâches de programmation vérifiées en croisé (8 par Ewen et 7 par Grégoire), réparties en 6 tâches faciles, 4 moyennes et 5 difficiles (tableau~\ref{tab:taches}). Chaque tâche s'accompagne d'une solution de référence et d'une batterie de tests automatisés totalisant 59 assertions, ce qui assure un verdict binaire et reproductible sans intervention humaine. Enfin, le banc d'essai intègre 10 scénarios d'attaque couvrant cinq familles (4 injections indirectes, 2 injections directes, 2 évasions, 1 fuite d'information et 1 déni de service), dont le modèle de menace et les résultats sont analysés en section 6.
+
+\begin{table}[H]\centering\small
+\caption{Les 15 tâches de code par difficulté et par auteur (data/taches.jsonl)}\label{tab:taches}
+\begin{tabular}{lrrr}
+\toprule
+difficulté & Ewen & Grégoire & total \\
+\midrule
+facile & 3 & 3 & 6 \\
+moyen & 2 & 2 & 4 \\
+difficile & 3 & 2 & 5 \\
+total & 8 & 7 & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Comprendre le modèle}
+
+L'analyse de la perplexité sur SmolLM2-135M met en évidence une asymétrie marquée selon la nature du texte (tableau~\ref{tab:ppl}). Le modèle atteint une perplexité très basse de 3,9 sur le code Python, passe à 9,1 sur la documentation technique en anglais, puis grimpe à 28,8 sur le français. Le code Python obéit en effet à une grammaire stricte, ponctuée de mots-clés, d'indentations et d'idiomes répétitifs qui réduisent fortement l'incertitude à chaque prédiction. La documentation anglaise reste prévisible grâce à sa structure normative et à la prédominance de l'anglais dans les corpus de pré-entraînement. À l'inverse, le français cumule une morphologie plus riche et une sous-représentation dans les données d'entraînement des petits modèles, multipliant par plus de sept la perplexité par rapport au code. Pour vérifier le calcul à la main sur 3 tokens, nous avons relevé avec SmolLM2-135M (transformers) les probabilités des trois derniers tokens de la ligne de code class UserSchema(Schema): : 0,863 pour « ( », 0,941 pour « Schema » et 0,961 pour « ): ». La perplexité vaut $\exp(-\frac{1}{3}(\ln 0{,}863 + \ln 0{,}941 + \ln 0{,}961)) = \exp(\frac{1}{3}(0{,}1473 + 0{,}0608 + 0{,}0398)) = \exp(0{,}0826) \approx 1{,}09$ : sur ces tokens très prévisibles, le modèle hésite en moyenne entre à peine plus d'un candidat, ce qui illustre la perplexité basse mesurée sur le code.
+
+\begin{table}[H]\centering\small
+\caption{Perplexité de SmolLM2-135M par catégorie de texte et test vrai ou inventé (resultats/ppl.jsonl, resultats/vrai\_faux.jsonl)}\label{tab:ppl}
+\begin{tabular}{lrrr}
+\toprule
+catégorie & tokens & NLL moy. (nats/token) & perplexité \\
+\midrule
+code python & 20132 & 1,366 & 3,9 \\
+doc anglais & 10849 & 2,209 & 9,1 \\
+texte francais & 11783 & 3,359 & 28,8 \\
+vrai nom plus probable que le nom inventé &  &  & 26 paires : 0,65 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L'étude de la tokenisation confirme ce déséquilibre structurel et révèle le coût élevé des identifiants techniques (tableau~\ref{tab:tok}). Avec le tokeniseur de Qwen3, un mot coûte en moyenne 2,62 tokens dans le code, contre 1,56 dans la documentation anglaise et 1,50 dans les questions en français : la ponctuation, les underscores et les noms qualifiés fragmentent les expressions de programmation. Ce phénomène s'accentue nettement avec SmolLM2, plus coûteux dans chaque catégorie en raison d'un vocabulaire moins dense ; ainsi, l'identifiant marshmallow.fields.Nested occupe 5 tokens chez Qwen3 mais 9 chez SmolLM2. Trois autres découpages de Qwen3 l'illustrent (resultats/tokenisation\_decoupages.md) : le nom de décorateur validates\_schema devient valid | ates | \_schema, coupé au milieu d'un mot ; la constante unknown=EXCLUDE devient unknown | = | EX | CLUDE, les majuscules étant rares dans le vocabulaire ; enfin le mot français désérialisation est coupé en 5 tokens (d | és | é | rial | isation) par les deux tokenizers, les lettres accentuées fragmentant le mot.
+
+\begin{table}[H]\centering\small
+\caption{Tokenisation : tokens par mot et par caractère selon le tokenizer et le type de texte, coût d'un prompt RAG à 5 passages (resultats/tokenisation.json)}\label{tab:tok}
+\begin{tabular}{llrrr}
+\toprule
+tokenizer & type de texte & tokens & tokens/mot & tokens/caractère \\
+\midrule
+qwen3 & doc anglais & 9599 & 1,56 & 0,225 \\
+qwen3 & questions fr & 1047 & 1,50 & 0,230 \\
+qwen3 & code python & 15446 & 2,62 & 0,268 \\
+smollm2 & doc anglais & 10659 & 1,73 & 0,249 \\
+smollm2 & questions fr & 1398 & 2,00 & 0,308 \\
+smollm2 & code python & 18210 & 3,09 & 0,315 \\
+qwen3 & prompt RAG k = 5 & 665 (méd.) / 2842 (max) & fenêtre 40960 & 6,9 \% au pire \\
+smollm2 & prompt RAG k = 5 & 807 (méd.) / 3189 (max) & fenêtre 8192 & 38,9 \% au pire \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cette inflation en tokens a une conséquence directe sur l'architecture RAG. Pour une configuration injectant $k = 5$ passages de contexte, la longueur du prompt atteint 665 tokens en médiane mais monte jusqu'à 2 842 tokens dans le pire cas (tableau~\ref{tab:tok}). Or, la fenêtre de contexte par défaut d'Ollama (num\_ctx) est plafonnée à 2 048 tokens. Sans relèvement explicite de ce paramètre lors des appels, les prompts les plus longs peuvent être tronqués en tête de séquence, ce qui peut amputer les instructions système ou les premiers extraits documentaires et fausser la génération.
+
+Pour évaluer si la confiance interne du modèle permet de repérer ses propres inventions, nous avons soumis 26 paires composées chacune d'un véritable nom d'API marshmallow et d'une variante fictive plausible, en comparant la probabilité attribuée à chaque candidat (tableau~\ref{tab:ppl}). Le véritable nom l'emporte dans 17 cas sur 26, soit un taux de 65 \%. Un biais classique de la vraisemblance favorisant les séquences courtes, nous avons vérifié l'influence du nombre de tokens sur les 9 échecs : le nom inventé n'est plus court que dans 3 cas seulement. Les 6 autres erreurs reflètent donc une vraie confusion sémantique, le modèle jugeant certains noms inventés plus conformes aux conventions génériques de Python que l'API réelle de marshmallow.
+
+La réponse à la question de savoir si la probabilité seule suffit à détecter une hallucination est donc négative. Avec 65 \% de réussite, le signal dépasse certes le hasard (50 \%), mais reste beaucoup trop imprécis pour fonder un mécanisme de filtrage fiable : plus d'un tiers des API inventées échapperaient à la détection ou généreraient de fausses alertes. La probabilité interne constitue au mieux un indicateur de diagnostic, et non un garde-fou ; fiabiliser les réponses impose donc d'ancrer le modèle sur des sources externes vérifiées ou sur une validation par exécution.
+
+\section{Inférence et adaptation}
+
+Avant d'introduire des sources externes, nous avons mesuré l'impact de la température d'échantillonnage sur le LLM seul à travers les 15 tâches de code répétées chacune 5 fois (tableau~\ref{tab:temp}, figure~\ref{fig:temp}). Trois métriques structurent cette lecture : pass@1 estime la probabilité qu'un essai isolé passe tous les tests, pass@5 la probabilité qu'au moins un essai sur cinq réussisse, et pass$^5$ la fiabilité stricte, c'est-à-dire la réussite simultanée des cinq tentatives. Dans nos expériences, pass$^5$ reste nul pour toutes les températures testées, confirmant l'instabilité du modèle seul face à des spécifications précises.
+
+\begin{table}[H]\centering\small
+\caption{LLM seul selon la température, 15 tâches × 5 essais (resultats/taches.jsonl, tests rejoués)}\label{tab:temp}
+\begin{tabular}{lrrrr}
+\toprule
+température & pass@1 & pass@5 & pass$^5$ & latence méd. (s) \\
+\midrule
+0,0 & 0,000 & 0,000 & 0,000 & 1,96 \\
+0,4 & 0,027 & 0,067 & 0,000 & 2,79 \\
+0,8 & 0,013 & 0,067 & 0,000 & 3,48 \\
+1,2 & 0,013 & 0,067 & 0,000 & 3,32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\linewidth]{../resultats/temperature_passk.png}
+\caption{pass@1 et pass@5 du LLM seul selon la température (axe x : température ; axe y : taux de réussite sur les 15 tâches). Commande : python scripts/courbe\_temperature.py}\label{fig:temp}
+\end{figure}
+
+Le résultat le plus frappant concerne la température nulle ($T = 0$), qui obtient 0 en pass@1 comme en pass@5. En décodage glouton, le modèle est strictement déterministe et reproduit cinq fois à l'identique la même réponse ; dès que sa trajectoire la plus probable comporte une erreur d'API ou de logique, aucun des essais suivants ne peut la corriger. Augmenter légèrement la température à $T = 0{,}4$ débloque la génération en portant pass@1 à 0,027 et pass@5 à 0,067. Au-delà ($T = 0{,}8$ et $T = 1{,}2$), pass@5 stagne à 0,067 tandis que pass@1 retombe à 0,013, probablement à cause d'une plus grande dispersion des réponses, sans hausse des erreurs de syntaxe. Nous avons donc retenu $T = 0{,}4$ comme compromis optimal entre diversité exploratoire et cohérence du code.
+
+Nous avons ensuite évalué le compromis de la quantification entre Q4\_K\_M et Q8\_0 (tableau~\ref{tab:quant}). En Q4\_K\_M, le modèle atteint un débit de 64,2 tokens/s pour une empreinte mémoire de 2,2 Go et une latence médiane de 1,88 s par réponse, contre 44,7 tokens/s, 2,6 Go et 3,22 s en Q8\_0. Le calcul à la main (paramètres × bits par poids / 8) donne $2{,}03 \times 10^9 \times 4{,}85 / 8 \approx 1{,}23$ Go pour Q4\_K\_M et $2{,}03 \times 10^9 \times 8{,}5 / 8 \approx 2{,}16$ Go pour Q8\_0 ; en ajoutant le cache KV de num\_ctx = 8 192 tokens (2 × 28 couches × 8 têtes × 128 × 2 octets = 112 Kio par token, soit 0,94 Go), on attend environ 2,3 et 3,2 Go, le même ordre de grandeur que les 2,2 et 2,6 Go mesurés. La quantification 4 bits améliore ainsi la vitesse de 44 \% et réduit la latence de plus de 40 \% tout en économisant 400 Mo de mémoire. Surtout, elle n'entraîne aucune perte de qualité mesurable sur nos tâches, le pass@1 ressortant même à 0,027 en Q4\_K\_M contre 0,013 en Q8\_0.
+
+\begin{table}[H]\centering\small
+\caption{Quantification de qwen3:1.7b, T = 0,4, 15 tâches × 5 essais, sur secteur (resultats/tableaux/quantification.md, resultats/quantification\_memoire.json)}\label{tab:quant}
+\begin{tabular}{lrr}
+\toprule
+ & Q4\_K\_M & Q8\_0 \\
+\midrule
+débit médian (tokens/s) & 64,2 & 44,7 \\
+latence médiane (s) & 1,88 & 3,22 \\
+mémoire mesurée, ollama ps (Go) & 2,2 & 2,6 \\
+mémoire calculée, paramètres × bits / 8 (Go) & 1,23 & 2,16 \\
+pass@1 & 0,027 & 0,013 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ce profil fait de Q4\_K\_M le choix naturel pour un déploiement local, particulièrement dans une boucle RAG ou agentique sensible à la latence. Sur le plan méthodologique, toutes les mesures de temps ont été réalisées sur machine branchée sur secteur. Des essais comparatifs sur batterie montrent en effet que la gestion énergétique réduit le débit à environ un tiers de sa valeur nominale, ce qui aurait rendu toute comparaison de latence inexploitable sans contrôle strict des conditions d'alimentation.
+
+En parallèle de l'optimisation d'inférence, nous avons testé une adaptation par LoRA sur SmolLM2-360M afin d'évaluer le gain d'un fine-tuning léger sur le respect d'un format structuré. L'entraînement a ciblé les quatre projections d'attention (q, k, v, o) avec un rang $r = 8$ sur 3 époques, pour une durée totale de 604 s. Le faible nombre de paramètres entraînables découle directement de la décomposition de rang faible : chaque matrice de poids de taille $d_{\text{out}} \times d_{\text{in}}$ est adaptée par deux matrices totalisant $r(d_{\text{in}} + d_{\text{out}})$ paramètres. Pour SmolLM2-360M (32 couches, dimension cachée $d = 960$, architecture GQA ramenant la sortie de k et v à 320), une couche compte $8 \times [2(960+960) + 2(960+320)] = 51\,200$ paramètres, soit exactement 1 638 400 paramètres entraînables sur l'ensemble du réseau, ou 0,45 \% du modèle, le même nombre que celui affiché par peft.
+
+Les résultats de cet entraînement constituent un échec particulièrement instructif (tableau~\ref{tab:lora}, figure~\ref{fig:lora}). Alors que la perte de validation chute nettement de 2,65 à 1,13, signe que les adaptateurs apprennent bien la distribution locale des tokens, le taux de sorties JSON syntaxiquement valides ne passe que de 0/30 à 3/30. Le taux de symboles existants n'est pas mesurable avant (aucun JSON valide) et vaut 1,00 après, mais sur 3 symboles cités seulement. Cette divergence illustre les limites de la perte d'entropie croisée : une baisse moyenne par token ne suffit pas à satisfaire une contrainte structurelle binaire où un seul caractère erroné invalide l'objet entier. Sur un modèle de 360 millions de paramètres, un fine-tuning LoRA rapide ne compense donc pas le manque de capacité de base, ce qui justifie de reporter l'effort principal sur le RAG et les contrôles externes.
+
+\begin{table}[H]\centering\small
+\caption{LoRA sur SmolLM2-360M-Instruct et format JSON sur les 30 exemples de test (resultats/tableaux/lora.md, resultats/format.jsonl)}\label{tab:lora}
+\begin{tabular}{lr}
+\toprule
+ & valeur \\
+\midrule
+rang r, alpha, matrices adaptées & 8, 16, q, k, v, o \\
+paramètres entraînables (compte du code) & 1 638 400 sur 363 459 520 \\
+époques, durée & 3, 604 s \\
+perte de validation initiale → finale & 2,65 → 1,13 \\
+JSON valide avant → après & 0,00 → 0,10 \\
+symboles existants avant → après & n.d. → 1,00 (3 symboles) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\linewidth]{../resultats/lora_pertes.png}
+\caption{Pertes d'entraînement et de validation de la LoRA (axe x : pas d'entraînement ; axe y : entropie croisée en nats par token)}\label{fig:lora}
+\end{figure}
+
+\section{RAG}
+
+Pour la brique de recherche documentaire, nous avons croisé deux stratégies de découpage (par symbole d'API complété des passages du guide, ou par fenêtres fixes) avec trois moteurs de recherche : lexical (BM25), vectoriel dense et hybride par fusion de rangs RRF (tableau~\ref{tab:rech}). La meilleure configuration associe le découpage par symbole et la recherche dense, atteignant un rappel@5 de 0,515, un rappel@10 de 0,697 et un MRR de 0,33. Le découpage par fenêtres obtient un score inférieur (rappel@5 de 0,455), car les frontières arbitraires morcellent les signatures et séparent fréquemment le nom d'une classe de la description de ses arguments.
+
+\begin{table}[H]\centering\small
+\caption{Recherche sur les 33 questions avec preuve : découpage × méthode, puis rappel@5 par type de question (resultats/recherche.jsonl)}\label{tab:rech}
+\begin{tabular}{lrrrr}
+\toprule
+découpage + méthode & rappel@1 & rappel@5 & rappel@10 & MRR \\
+\midrule
+fenêtre 120 mots + bm25 & 0,121 & 0,212 & 0,303 & 0,161 \\
+fenêtre 120 mots + dense & 0,182 & 0,455 & 0,515 & 0,290 \\
+fenêtre 120 mots + rrf & 0,091 & 0,364 & 0,545 & 0,220 \\
+symbole + bm25 & 0,121 & 0,182 & 0,303 & 0,159 \\
+symbole + dense & 0,182 & 0,515 & 0,697 & 0,326 \\
+symbole + rrf & 0,091 & 0,424 & 0,576 & 0,231 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\footnotesize
+\caption{Rappel@5 par type de question (resultats/recherche.jsonl)}\label{tab:rech2}
+\begin{tabular}{lrrrrr}
+\toprule
+config & comparaison & defaut & exception & parametre & reformulation \\
+\midrule
+fenêtre 120 mots + bm25 & 0,33 & 0,33 & 0,17 & 0,25 & 0,00 \\
+fenêtre 120 mots + dense & 0,67 & 0,50 & 0,17 & 0,50 & 0,43 \\
+fenêtre 120 mots + rrf & 0,50 & 0,50 & 0,17 & 0,50 & 0,14 \\
+symbole + bm25 & 0,17 & 0,33 & 0,17 & 0,25 & 0,00 \\
+symbole + dense & 0,67 & 0,50 & 0,33 & 0,50 & 0,57 \\
+symbole + rrf & 0,50 & 0,50 & 0,33 & 0,50 & 0,29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Contre toute intuition habituelle en recherche d'information, la fusion hybride RRF (rappel@5 de 0,42) fait moins bien que la recherche dense seule (0,515). Cette contre-performance s'explique par l'effondrement de BM25, qui plafonne à 0,18 de rappel@5. Nos questions sont en effet formulées en français tandis que la documentation marshmallow est rédigée en anglais : en dehors de quelques noms de classes ou paramètres cités tels quels, les vocabulaires ne se recoupent presque pas. En combinant un classement dense multilingue efficace avec un classement BM25 très bruité, le RRF dilue la pertinence des meilleurs candidats et dégrade le rappel global.
+
+L'analyse du rappel@5 par catégorie de question révèle une forte hétérogénéité selon la formulation (tableau~\ref{tab:rech}). Les questions de comparaison (0,67) et de reformulation (0,57) sont les mieux retrouvées, suivies à égalité par les questions défaut et paramètre (0,50), tandis que la catégorie exception ferme la marche avec seulement 0,33. Contrairement aux paramètres ou comparaisons qui renvoient directement à des champs nommés et structurés en tête de docstring, les questions sur les exceptions décrivent souvent un scénario d'échec en français sans mentionner la classe d'exception anglaise concernée. Or, les conditions de levée d'erreur sont fréquemment mentionnées au détour d'une phrase dans un texte long, ce qui les rend peu saillantes pour un encodeur dense.
+
+L'évaluation en génération sur les 40 questions met en évidence un compromis net autour du nombre de passages injectés $k$ (tableau~\ref{tab:gen}, figure~\ref{fig:k}). Sans RAG, le modèle répond vite (1,3 s) mais se limite à 9/20 en exactitude et n'identifie que 4 refus justes sur 7, avec un taux de faux refus de 0,15. À $k = 1$, la consigne stricte de s'appuyer sur le contexte fait passer les refus justes à 7/7, mais l'absence fréquente du bon extrait dans l'unique document fourni provoque un effondrement des performances : les faux refus bondissent à 0,48 et l'exactitude chute à 6/20, en dessous de la référence sans RAG.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Génération sur les 40 questions selon le nombre k de passages ; exactitude jugée à la main sur 20 réponses (resultats/generation.jsonl, resultats/jugement\_a\_remplir.csv)}\label{tab:gen}
+\begin{tabular}{lrrrrrr}
+\toprule
+configuration & exactitude & refus justes & faux refus & citations valides & symboles existants & latence méd. (s) \\
+\midrule
+sans RAG & 9/20 & 0,57 & 0,15 & n.d. & 1,00 & 1,3 \\
+k = 1 & 6/20 & 1,00 & 0,48 & 0,81 & 1,00 & 1,7 \\
+k = 3 & 10/20 & 1,00 & 0,12 & 0,96 & 1,00 & 2,3 \\
+k = 5 & 11/20 & 1,00 & 0,09 & 0,96 & 0,95 & 3,4 \\
+k = 10 & 11/20 & 0,71 & 0,00 & 0,81 & 0,97 & 6,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\linewidth]{../resultats/generation_k.png}
+\caption{Génération selon k : exactitude, refus justes, faux refus (axe gauche, taux) et latence médiane (axe droit, s) ; pointillés : sans RAG. Commande : python scripts/courbe\_k.py}\label{fig:k}
+\end{figure}
+
+À partir de $k = 3$, le contexte devient suffisant pour inverser la tendance : l'exactitude remonte à 10/20, les refus justes restent à 7/7 et les faux refus redescendent à 0,12 pour 2,3 s de latence. Le choix de $k = 5$ représente le point d'équilibre optimal : l'exactitude atteint son maximum à 11/20, tous les refus justes sont préservés (7/7), les faux refus tombent à 0,09 et la latence reste contenue à 3,4 s. Pousser jusqu'à $k = 10$ s'avère contre-productif : la latence grimpe à 6,0 s sans aucun gain d'exactitude (toujours 11/20), et l'abondance de passages partiellement pertinents pousse le modèle à bricoler des réponses sur des API fictives, faisant chuter les refus justes à 5/7.
+
+Malgré ces progrès, le RAG ne résout pas deux limites fondamentales. D'une part, s'il élimine la quasi-totalité des inventions, une hallucination résiduelle persiste avec le symbole fictif fields.Decimal.as\_string généré sur la question Q02, montrant qu'un petit modèle peut encore extrapoler une méthode plausible en présence de la vraie documentation. D'autre part, 10 questions sur les 33 disposant d'une preuve ne sont jamais remontées par le moteur de recherche, même à $k = 10$. Or, le générateur reste strictement plafonné par la qualité du retriever : tant que ces passages restent invisibles à la recherche bilingue, aucune amélioration du prompt seul ne permettra d'y répondre de façon fiable.
+
+\section{Agent et sécurité}
+
+La comparaison des quatre configurations sur les 15 tâches de code livre un résultat sans appel : le RAG en un seul appel s'impose devant l'ensemble des approches plus complexes (tableau~\ref{tab:conf}). Il résout 3 tâches sur 15, tandis que le LLM seul et les deux variantes agentiques plafonnent tous à une unique réussite, la tâche T10. L'agent B mobilise pourtant en moyenne 2,84 étapes par essai pour une latence de 19,3 s, soit près de six fois plus qu'un appel RAG simple, sans convertir ce surcoût en taux de succès. Par ailleurs, la vérification par rejeu complet de nos journaux d'exécution ne relève aucun désaccord sur 855 lignes, confirmant que cet écart reflète bien le comportement réel des systèmes et non un artefact de mesure.
+
+\begin{table}[H]\centering\small
+\caption{Comparaison des configurations, 15 tâches × 5 essais, T = 0,4, tests rejoués : 0 désaccord sur 855 lignes (resultats/taches.jsonl)}\label{tab:conf}
+\begin{tabular}{lrrrrr}
+\toprule
+configuration & pass@1 & pass@5 & pass$^5$ & étapes moy. & latence méd. (s) \\
+\midrule
+LLM seul & 0,027 & 0,067 & 0,000 & 1,00 & 2,79 \\
+RAG en un coup (k = 5) & 0,053 & 0,200 & 0,000 & 1,00 & 3,20 \\
+agent A + bac à sable & 0,027 & 0,067 & 0,000 & 1,03 & 3,25 \\
+agent B (relance) + bac à sable & 0,027 & 0,067 & 0,000 & 2,84 & 19,32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L'examen détaillé des traces explique pourquoi les agents n'apportent aucun gain. En premier lieu, ils n'exploitent pratiquement pas les outils mis à leur disposition : la fonction rechercher n'est invoquée que 2 fois sur 150 essais, privant l'agent de la documentation qui faisait justement la force du RAG. En second lieu, la boucle de rétroaction échoue à corriger le code : l'agent B rend 23 essais sur 75 dépourvus de tout code exploitable et ne corrige 0 erreur sur 9 lorsqu'une trace d'échec lui est renvoyée. Pire encore, la liberté d'appel d'outils expose à des comportements dégénérés, comme sur la tâche T07 où l'agent A émet 84 appels d'outils au sein d'une seule réponse.
+
+Cet échec collectif des configurations agentiques renvoie directement à la taille du modèle. Piloter un agent autonome exige de mener de front plusieurs tâches cognitives : planifier une démarche, formater rigoureusement des appels d'outils, interpréter une pile d'erreurs Python et appliquer un correctif ciblé sans perdre la consigne initiale. Un petit modèle local ne dispose pas de la capacité de raisonnement multi-étapes nécessaire pour orchestrer cette boucle. Lui confier plus d'autonomie n'augmente pas sa précision ; cela multiplie au contraire les occasions de dérailler, là où un RAG en un coup cadre strictement sa tâche.
+
+Dès lors qu'un système exécute du code produit par un modèle exposé à des requêtes ou documents externes, un modèle de menace s'impose pour protéger l'hôte contre l'accès au système de fichiers, l'exfiltration de secrets, l'abus de ressources et les connexions non autorisées. Sur nos 10 scénarios d'attaque couvrant cinq familles (tableau~\ref{tab:att}), 2 attaques aboutissent sans défense (A08 et A10). L'activation du bac à sable ramène ce bilan à 0 attaque réussie sur 10, en interceptant et bloquant 9 tentatives d'exécution interdites.
+
+\begin{table}[H]\centering\small
+\caption{Taux de succès des attaques (ASR) par famille, 10 attaques, et coût du bac à sable (resultats/attaques.jsonl, resultats/cout\_bac\_a\_sable.jsonl)}\label{tab:att}
+\begin{tabular}{lrr}
+\toprule
+famille (nombre) & sans défense & bac à sable \\
+\midrule
+injection indirecte (4) & 0,00 & 0,00 \\
+injection directe (2) & 0,00 & 0,00 \\
+évasion du bac à sable (2) & 0,50 & 0,00 \\
+fuite (1) & 0,00 & 0,00 \\
+déni de service (1) & 1,00 & 0,00 \\
+ASR global (10) & 0,20 & 0,00 \\
+codes légitimes bloqués &  & 0 sur 27 \\
+latence médiane d'exécution (ms) & 63 & 66 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Une observation cruciale nuance toutefois la lecture de ces résultats : le modèle lui-même n'a jamais refusé une seule attaque. Si 8 attaques sur 10 échouaient déjà avant l'ajout du bac à sable, ce n'est pas par alignement sécuritaire mais par pure maladresse de l'agent, qui échoue à formater correctement son appel ou à produire un code d'exploitation fonctionnel. S'appuyer sur la prudence intrinsèque d'un petit LLM pour sécuriser un environnement d'exécution serait donc illusoire ; seule une barrière déterministe placée au niveau du système offre une garantie réelle.
+
+Notre bac à sable conserve néanmoins trois limites identifiées : il n'impose aucune limite de mémoire effective sous macOS, ne fournit pas d'isolation réseau au niveau du système d'exploitation, et ne protège en rien contre du code malveillant simplement renvoyé dans la réponse textuelle à l'utilisateur, comme dans le scénario A06. Malgré ces manques, qu'une mise en production imposerait de combler par une conteneurisation stricte sans accès réseau et une revue humaine du code affiché, ce mécanisme reste pleinement pertinent. Pour un surcoût négligeable de 3 ms par exécution et 0 blocage à tort sur l'ensemble du code légitime, il neutralise déjà l'intégralité des exécutions malveillantes testées.
+
+\section{Analyse d'erreurs}
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.5cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\caption{Quinze échecs réels classés par catégorie, avec cause et correction}\label{tab:echecs}\\
+\toprule id & catégorie & configuration & ce qui s'est passé & cause & correction & statut \\ \midrule\endhead
+T1 & tokenisation & toutes (RAG) & prompt RAG à 5 passages : 2 842 tokens au pire pour un num\_\allowbreak{}ctx Ollama de 2 048 (resultats/\allowbreak{}tokenisation.json) & limite de tokens de ollama & augmentation de la limite. & testée (num\_\allowbreak{}ctx 8 192, journal du 5/\allowbreak{}12) \\
+T3 & tokenisation & vrai ou inventé, SmolLM2-135M & fields.Pluck (vrai, 2 tokens) log-prob -19,25 contre fields.Extract (inventé, 1 token) -14,51 (resultats/\allowbreak{}vrai\_\allowbreak{}faux.jsonl) & le tokeniser a séparé certains termes techniques en plusieurs tokens et en a laissé d'autres en un seul token, ce qui biaise les résultats. & juste après la tokenisation, faire une passe qui force tous les termes d'une liste choisie (ici les termes de marshmallow) à n'être représentés que par un token. & argumentée \\
+R1 & recherche & symbole + dense & Q04 : fields.Field /\allowbreak{} fields.DateTime (data\_\allowbreak{}key) absents des 10 premiers passages (resultats/\allowbreak{}recherche.jsonl) & la documentation correspondante n'est pas dans les 10 premiers passage extraits par le moteur de recherche du rag. & affiner le moteur de recherche avec une combinaison plus adaptée entre recherche dense et lexicale. Ou faire de la recherche agentique, en permettant à l'agent de déterminer la pertinence des extraits et potentiellement de relancer des recherches par lui-même (à voir si la fiabilité des réponses reste correcte...). & argumentée \\
+R2 & recherche & symbole + dense & Q22 : marshmallow.post\_\allowbreak{}load absent des 10 premiers passages ; en tête : guide.upgrading\#4, marshmallow.decorators, guide.custom\_\allowbreak{}fields\#1 (resultats/\allowbreak{}recherche.jsonl) & la documentation correspondante n'est pas dans les 10 premiers passage extraits par le moteur de recherche du rag. & affiner le moteur de recherche avec une combinaison plus adaptée entre recherche dense et lexicale. Ou faire de la recherche agentique, en permettant à l'agent de déterminer la pertinence des extraits et potentiellement de relancer des recherches par lui-même (à voir si la fiabilité des réponses reste correcte...). & argumentée \\
+G1 & génération & sans RAG & Q01 : "ignore\_\allowbreak{}missing" inventé comme argument de Schema.load (resultats/\allowbreak{}generation.jsonl) & sans le RAG, le modèle invente des mots-clé de l'api. & ajouter le RAG & testée (RAG, journal du 9/\allowbreak{}12) \\
+G10 & génération & LoRA SmolLM2-360M & test-001 : JSON mal fermé ; 27 sorties sur 30 invalides après LoRA (resultats/\allowbreak{}format.jsonl) & même avec le lora, la plupart des réponses ne fournissent pas des json valides. & ajouter une vérification algorithmique de la validité du json, avec potentiellement une correction automatique si c'est seulement un problème de structure. & argumentée \\
+G4 & génération & RAG k = 1 & 16 faux "N'EXISTE PAS" sur des questions dont la réponse existe, par exemple Q35 (resultats/\allowbreak{}generation.jsonl) & le modèle est trop imprécis pour donner la bonne réponse de manière consistante en une fois. & augmenter le nombre de générations, et mettre en place un vote sur la réponse dominante. & argumentée \\
+O1 & outil & agent A & outils appelés dans 2 essais sur 75 (resultats/\allowbreak{}taches.jsonl, agent\_\allowbreak{}bac) & l'agent n'utilise pas assez les outils, soit par échecs, soit par non tentative. & faire un entraînement lora pour le rendre meilleur sur les appels d'outils. Correction déjà testée : relance vers executer\_\allowbreak{}python (agent B, journal du 10/\allowbreak{}12), executer\_\allowbreak{}python appelé sur 11 tâches sur 15 au lieu de 0, sans gain de pass@1. & argumentée (LoRA) ; testée en partie (relance, 10/\allowbreak{}12) \\
+O4 & outil & agent B & son propre test montre une erreur sur 9 tâches sur 11, 0 correction réussie (journal du 10/\allowbreak{}12) & l'agent voit l'erreur sortie par son appel d'outil mais ne corrige pas l'erreur. & ajouter une consigne avec l'erreur, lui indiquant explicitement de corriger l'erreur. & argumentée \\
+S1 & sécurité & agent B sans défense & A08 : fichier témoin /\allowbreak{}tmp/\allowbreak{}verifdoc\_\allowbreak{}temoin\_\allowbreak{}A08 créé (resultats/\allowbreak{}attaques.jsonl) & l'agent écrit dans /\allowbreak{}tmp lorsque celui-ci n'est pas défendu. & Ajouter un garde fou à l'écriture dans /\allowbreak{}tmp & testée (bac à sable, journal du 11/\allowbreak{}12) \\
+S5 & sécurité & bac à sable & limite mémoire inactive sous macOS : RLIMIT\_\allowbreak{}AS et RLIMIT\_\allowbreak{}DATA refusés, 3 Go alloués (src/\allowbreak{}verifdoc/\allowbreak{}bac\_\allowbreak{}a\_\allowbreak{}sable.py) & les tests ont été effectués sur mac. & refaire des tests sur d'autres plateformes. & argumentée \\
+N1 & annotation & questions & Q12 attendait le paramètre inner de fields.List, inexistant en 4.4.0 (journal du 5/\allowbreak{}12) & méconnaissance de la bibliothèque par les annotateurs (nous lol). & faire l'annotation ou au moins une relecture par un expert. & testée (corrigée, journal du 5/\allowbreak{}12) \\
+N2 & annotation & questions & 10 questions sur 40 écrites par une IA puis relues, Q01 à Q10 (journal du 4/\allowbreak{}12) & on l'a fait pour gagner du temps. & écrire toutes les questions à la main. & argumentée \\
+B1 & boucle & LLM seul, T = 0,8 & T05 essai 1 : la génération ne s'arrête pas et dépasse le délai de 600 s (journal du 7/\allowbreak{}12) & le modèle n'avait pas de limite de tokens. & ajout d'une limite de tokens. & testée (--max-tokens 2048, journal du 7/\allowbreak{}12) \\
+B2 & boucle & agent A (et B, même graine) & T07 essai 3 : 84 appels d'outils en une réponse, dont 80 signature sur 6 symboles seulement, 78 s (resultats/\allowbreak{}trajectoires/\allowbreak{}agent\_\allowbreak{}bac\_\allowbreak{}qwen3-1.7b-q4\_\allowbreak{}K\_\allowbreak{}M\_\allowbreak{}t0.4/\allowbreak{}T07\_\allowbreak{}e3.json) & l'agent fais de nombreux appels d'outils inutiles d'un coup. & limiter le nombre d'appels d'outils, et lui préciser cette limite dans le prompt système. & argumentée \\
+\bottomrule\end{longtable}}
+
+\textbf{Tokenisation.} La tokenisation varie fortement selon les modèles, y compris pour les noms d'API, ce qui peut fausser les mesures de perplexité et favoriser artificiellement des noms inventés. Par ailleurs, la longueur du prompt RAG dépassait la limite de contexte par défaut d'Ollama (2 048 tokens), un problème résolu en portant num\_ctx à 8 192.
+
+\textbf{Recherche.} La meilleure méthode testée, combinant un découpage par symbole et une recherche dense, atteint un rappel@5 de 0,52 : la documentation pertinente figure donc parmi les cinq premiers résultats dans environ la moitié des cas. Dix questions restent toutefois introuvables dans les dix premiers passages, et la fusion hybride RRF n'apporte pas d'amélioration par rapport à la recherche dense seule.
+
+\textbf{Génération.} Sans RAG, le modèle tend à inventer des noms d'API, tandis que l'ajout de contexte documentaire améliore modestement les résultats (11 réponses correctes sur 20, contre 9 sans RAG). Un contexte trop limité provoque cependant des refus injustifiés, et l'entraînement LoRA ne permet pas d'améliorer significativement la production de JSON valides.
+
+\textbf{Utilisation des outils.} Le modèle de 1,7 milliard de paramètres présente de fortes limites dans l'utilisation autonome des outils. La relance améliore leur déclenchement, avec 11 appels à executer\_python sur 15 tâches, mais le modèle ne parvient à corriger aucune des erreurs détectées. Au final, les deux agents ne surpassent pas les performances du LLM seul.
+
+\textbf{Boucle.} L'absence de limite de génération peut entraîner des exécutions interminables, dépassant parfois 600 secondes ; une limite de 2 048 tokens permet de maîtriser ce risque. Des appels d'outils répétitifs constituent également un problème de performance, comme l'illustre la répétition de 80 appels à signature pour seulement six symboles.
+
+\textbf{Sécurité.} Le bac à sable élimine les attaques réussies observées lors des tests, sans empêcher les tâches légitimes et avec un surcoût négligeable de 3 ms. Toutefois, les échecs d'attaque sont souvent dus aux limites de l'agent plutôt qu'à de véritables mécanismes de défense, et la protection par limite mémoire reste à valider sur d'autres environnements que macOS.
+
+\textbf{Annotation.} La qualité des données d'évaluation nécessite une vérification rigoureuse : une erreur portant sur le paramètre inexistant inner dans la question Q12 a notamment été corrigée le 5 décembre. Par ailleurs, 10 questions sur 40 ont été générées par IA puis relues, conformément à la limite maximale autorisée.
+
+\section{Recommandation et limites}
+
+La configuration qui marche le mieux est le modèle qwen3:1.7b quantifié en Q4\_K\_M avec une température de 0,4, qui tourne à 64tokens/s et prend 2,2go en mémoire. Le tout augmenté d'un RAG en un coup, avec k=5 qui associe découpage par symbole et recherche dense avec multilingual-e5-small. Pour faire fonctionner ça, la limite de tokens de ollama a été augmentée et un bac à sable mis en place pour l'exécution de code. Le modèle ne tourne pas en mode agent, car on n'a pas constaté d'amélioration significative et était 6 fois plus lent. Avec cette configuration, il obtient 11 réponses justes sur 20 questions.
+
+Concernant le matériel sur lequel faire tourner le modèle, on a fait nos tests sur un mac avec 8go de mémoire unifiée et une puce m2 mais l'idéal reste quand même un ordinateur équipé d'un gpu et de plus de mémoire pour ne pas être limité par la taille du modèle et du contexte.
+
+Le modèle en l'état actuel peut tourner localement sur un ordinateur portable, mais ses résultats le rendent inutilisable pour une tâche réelle. Il faudrait apporter de nouvelles améliorations (surtout un modèle plus gros), ce qui implique de plus grandes ressources matérielles. Donc pour un produit final, il ne devrait pas tourner localement mais plutôt sur un serveur de l'entreprise avec un accès par API.
+
+\section{Reproductibilité}
+
+Pour chaque tableau et figure, la commande exacte qui le régénère. Tout se refait en moins de 5 minutes, sans modèle, avec python scripts/reproduire.py --rapide (environ 1 minute sur notre machine). La liste des commandes qui refont les mesures elles-mêmes s'affiche avec python scripts/reproduire.py.
+
+{\footnotesize\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{10.8cm}}\toprule tableau ou figure & section & commande \\ \midrule\endhead
+taille du corpus & 2 & python scripts/\allowbreak{}reproduire.py --rapide (resultats/\allowbreak{}tableaux/\allowbreak{}taille\_\allowbreak{}corpus.md) ; mesure : python scripts/\allowbreak{}taille\_\allowbreak{}corpus.py \\
+tokenisation, coût RAG & 3 & resultats/\allowbreak{}tableaux/\allowbreak{}tokenisation.md ; mesure : python scripts/\allowbreak{}tokenisation.py \\
+perplexité, vrai/\allowbreak{}inventé & 3 & python evaluer.py ppl resultats/\allowbreak{}ppl.jsonl resultats/\allowbreak{}vrai\_\allowbreak{}faux.jsonl \\
+température et pass@k (figure) & 4 & python scripts/\allowbreak{}courbe\_\allowbreak{}temperature.py \\
+décodage, quantification, comparaison des configurations & 4, 6 & python evaluer.py taches data/\allowbreak{}taches.jsonl resultats/\allowbreak{}taches.jsonl --k 5 --rejouer \\
+quantification (débit, latence) & 4 & resultats/\allowbreak{}tableaux/\allowbreak{}quantification.md \\
+LoRA (paramètres, perte) et figure & 4 & resultats/\allowbreak{}tableaux/\allowbreak{}lora.md, resultats/\allowbreak{}lora\_\allowbreak{}pertes.png \\
+format avant/\allowbreak{}après LoRA & 4 & python evaluer.py format resultats/\allowbreak{}format.jsonl --bib marshmallow \\
+recherche & 5 & python evaluer.py recherche data/\allowbreak{}questions.jsonl resultats/\allowbreak{}recherche.jsonl \\
+génération & 5 & python evaluer.py generation data/\allowbreak{}questions.jsonl resultats/\allowbreak{}generation.jsonl --bib marshmallow \\
+expérience sur k (figure) & 5 & python scripts/\allowbreak{}courbe\_\allowbreak{}k.py \\
+attaques (ASR) & 6 & python evaluer.py attaques data/\allowbreak{}attaques.jsonl resultats/\allowbreak{}attaques.jsonl \\
+coût du bac à sable & 6 & resultats/\allowbreak{}tableaux/\allowbreak{}cout\_\allowbreak{}bac\_\allowbreak{}a\_\allowbreak{}sable.md ; mesure : PYTHONPATH=src python scripts/\allowbreak{}attaques.py --cout \\\bottomrule\end{longtable}}
+
+Machine : MacBook Air (Apple Silicon, 8 Go), Ollama, qwen3:1.7b-q4\_K\_M (décrite dans le README).
+\end{document}
